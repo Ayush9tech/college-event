@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Verify Certificate{% endblock %}
+
+{% block content %}
+<div class="card card-wide">
+    <h2>Verify Certificate</h2>
+    <form method="get" action="{{ url_for('certificates.verify') }}">
+        <div class="form-group">
+            <label for="code">Certificate ID</label>
+            <input type="text" id="code" name="code" value="{{ code }}" placeholder="e.g. UPTTI-2026-A1B2C3D4" required>
+        </div>
+        <button type="submit" class="btn">Verify</button>
+    </form>
+
+    {% if searched %}
+        {% if not code %}
+            <div class="flash error verify-result">Please enter a certificate ID.</div>
+        {% elif certificate %}
+            <div class="verify-box verify-valid">
+                <h3>Valid Certificate</h3>
+                <p><strong>Certificate ID:</strong> {{ certificate['cert_code'] }}</p>
+                <p><strong>Student Name:</strong> {{ certificate['student_name'] }}</p>
+                <p><strong>Roll Number:</strong> {{ certificate['roll_no'] or '-' }}</p>
+                <p><strong>Event:</strong> {{ certificate['event_title'] }}</p>
+                <p><strong>Event Date:</strong> {{ certificate['event_date'] }}</p>
+                <p><strong>Venue:</strong> {{ certificate['venue'] }}</p>
+                <p><strong>Issued On:</strong> {{ certificate['issued_on'] }}</p>
+            </div>
+        {% else %}
+            <div class="verify-box verify-invalid">
+                <h3>Invalid Certificate</h3>
+                <p>No valid certificate was found for ID <strong>{{ code }}</strong>.</p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

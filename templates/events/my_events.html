@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Events{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Events</h1>
+    <a class="btn btn-secondary" href="{{ url_for('events.list_events') }}">Browse Events</a>
+</div>
+
+{% if registrations %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Registered On</th>
+            <th>Status</th>
+            <th>Certificate</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reg in registrations %}
+        <tr>
+            <td>{{ reg['title'] }}</td>
+            <td>{{ reg['date'] }}</td>
+            <td>{{ reg['venue'] }}</td>
+            <td>{{ reg['registered_on'] }}</td>
+            <td>
+                {% if reg['attended'] == 1 %}
+                    <span class="badge badge-green">Attended</span>
+                {% else %}
+                    <span class="badge badge-gray">Registered</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if reg['attended'] == 1 and reg['cert_code'] %}
+                    <a class="btn btn-small" href="{{ url_for('certificates.download', cert_code=reg['cert_code']) }}">Download PDF</a>
+                {% elif reg['attended'] == 1 %}
+                    <span class="badge badge-gray">Pending</span>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>You have not registered for any events yet.</p>
+{% endif %}
+{% endblock %}

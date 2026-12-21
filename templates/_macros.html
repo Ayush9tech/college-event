@@ -1,0 +1,33 @@
+{# Helper macros to match event titles to category images without altering the DB schema #}
+
+{%- macro category_image(title) -%}
+    {%- set t = (title or '')|lower -%}
+    {%- if 'hackathon' in t or 'hack' in t -%}cat-hackathon.png
+    {%- elif 'web' in t or 'ui' in t or 'ux' in t or 'html' in t or 'css' in t or 'frontend' in t -%}cat-webdesign.png
+    {%- elif 'ai' in t or 'ml' in t or 'machine' in t or 'data' in t or 'neural' in t or 'llm' in t -%}cat-ai.png
+    {%- elif 'iot' in t or 'robot' in t or 'hardware' in t or 'arduino' in t or 'sensor' in t -%}cat-iot.png
+    {%- elif 'cultural' in t or 'music' in t or 'dance' in t or 'fest' in t or 'drama' in t -%}cat-cultural.png
+    {%- elif 'sport' in t or 'cricket' in t or 'football' in t or 'badminton' in t or 'athletic' in t -%}cat-sports.png
+    {%- elif 'fashion' in t or 'textile' in t or 'loom' in t or 'fabric' in t or 'apparel' in t -%}cat-fashion.png
+    {%- elif 'quiz' in t or 'trivia' in t or 'debate' in t or 'treasure' in t -%}cat-quiz.png
+    {%- elif 'lecture' in t or 'seminar' in t or 'talk' in t or 'session' in t or 'git' in t -%}cat-lecture.png
+    {%- elif 'code' in t or 'coding' in t or 'python' in t or 'java' in t or 'dsa' in t or 'bootcamp' in t -%}cat-coding.png
+    {%- else -%}cat-lecture.png
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro category_label(title) -%}
+    {%- set t = (title or '')|lower -%}
+    {%- if 'hackathon' in t or 'hack' in t -%}Hackathon
+    {%- elif 'web' in t or 'ui' in t or 'ux' in t or 'html' in t or 'css' in t or 'frontend' in t -%}Web Design
+    {%- elif 'ai' in t or 'ml' in t or 'machine' in t or 'data' in t or 'neural' in t or 'llm' in t -%}AI &amp; ML
+    {%- elif 'iot' in t or 'robot' in t or 'hardware' in t or 'arduino' in t or 'sensor' in t -%}IoT &amp; Robotics
+    {%- elif 'cultural' in t or 'music' in t or 'dance' in t or 'fest' in t or 'drama' in t -%}Cultural
+    {%- elif 'sport' in t or 'cricket' in t or 'football' in t or 'badminton' in t or 'athletic' in t -%}Sports
+    {%- elif 'fashion' in t or 'textile' in t or 'loom' in t or 'fabric' in t or 'apparel' in t -%}Fashion &amp; Textile
+    {%- elif 'quiz' in t or 'trivia' in t or 'debate' in t or 'treasure' in t -%}Quiz
+    {%- elif 'lecture' in t or 'seminar' in t or 'talk' in t or 'session' in t or 'git' in t -%}Lecture
+    {%- elif 'code' in t or 'coding' in t or 'python' in t or 'java' in t or 'dsa' in t or 'bootcamp' in t -%}Coding
+    {%- else -%}Campus Event
+    {%- endif -%}
+{%- endmacro -%}

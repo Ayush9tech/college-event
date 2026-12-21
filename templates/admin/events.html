@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Manage Events{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Manage Events</h1>
+    <a class="btn" href="{{ url_for('admin.create_event') }}">Create Event</a>
+</div>
+
+{% if events %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Date</th>
+            <th>Deadline</th>
+            <th>Venue</th>
+            <th>Seats</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for event in events %}
+        <tr>
+            <td>{{ event['title'] }}</td>
+            <td>{{ event['date'] }}</td>
+            <td>{{ event['deadline'] }}</td>
+            <td>{{ event['venue'] }}</td>
+            <td>{{ event['registered_count'] }} / {{ event['seat_limit'] }}</td>
+            <td class="actions">
+                <a class="btn btn-small" href="{{ url_for('admin.view_registrations', event_id=event['id']) }}">Registrations</a>
+                <a class="btn btn-small btn-secondary" href="{{ url_for('admin.edit_event', event_id=event['id']) }}">Edit</a>
+                <form class="inline-form" method="post" action="{{ url_for('admin.delete_event', event_id=event['id']) }}" onsubmit="return confirm('Delete this event?');">
+                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No events found. Click "Create Event" to add one.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,90 @@
+/* Theme colors and design tokens for UPTTI Kanpur Event Portal */
+:root {
+    /* Brand accents */
+    --navy: #0F1B4C;
+    --indigo: #4F46E5;
+    --indigo-hover: #4338CA;
+    --teal: #14B8A6;
+    --teal-dark: #0F766E;
+    --saffron: #F59E0B;
+    --saffron-hover: #D97706;
+    --saffron-text: #0F172A;
+
+    /* Light surfaces and text */
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-alt: #F1F5F9;
+    --text: #0F172A;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+
+    /* Status colors */
+    --success-bg: #ECFDF5;
+    --success-border: #A7F3D0;
+    --success-text: #065F46;
+    --danger-bg: #FEF2F2;
+    --danger-border: #FECACA;
+    --danger-text: #991B1B;
+    --danger: #DC2626;
+    --danger-hover: #B91C1C;
+    --warning-bg: #FFFBEB;
+    --warning-border: #FDE68A;
+    --warning-text: #92400E;
+
+    /* Typography */
+    --font-heading: "Poppins", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+
+    /* Shape & elevation */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+    --shadow-sm: 0 1px 3px rgba(15, 27, 76, 0.08);
+    --shadow-md: 0 8px 24px rgba(15, 27, 76, 0.08);
+    --shadow-lg: 0 16px 40px rgba(15, 27, 76, 0.14);
+
+    /* Layout & motion */
+    --container-max: 1180px;
+    --nav-height: 68px;
+    --transition: 0.2s ease;
+    --nav-bg: rgba(255, 255, 255, 0.92);
+    --footer-bg: #0F1B4C;
+    --footer-text: #E2E8F0;
+    --footer-muted: #94A3B8;
+    --pattern-opacity: 0.55;
+    --focus-ring: rgba(79, 70, 229, 0.35);
+}
+
+/* Dark theme overrides */
+[data-theme="dark"] {
+    --bg: #0B1233;
+    --surface: #121A45;
+    --surface-alt: #182359;
+    --text: #F1F5F9;
+    --muted: #A5B4D4;
+    --border: #253370;
+    --border-strong: #344691;
+
+    --success-bg: #06372C;
+    --success-border: #0F766E;
+    --success-text: #99F6E4;
+    --danger-bg: #3F151A;
+    --danger-border: #991B1B;
+    --danger-text: #FECACA;
+    --warning-bg: #3B2809;
+    --warning-border: #B45309;
+    --warning-text: #FDE68A;
+
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
+
+    --nav-bg: rgba(11, 18, 51, 0.92);
+    --footer-bg: #070C24;
+    --footer-text: #E2E8F0;
+    --footer-muted: #94A3B8;
+    --pattern-opacity: 0.08;
+    --focus-ring: rgba(20, 184, 166, 0.45);
+}

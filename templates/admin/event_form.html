@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="card card-wide">
+    <h2>{{ page_title }}</h2>
+    <form method="post">
+        <div class="form-group">
+            <label for="title">Event Title</label>
+            <input type="text" id="title" name="title" value="{{ form_data.title }}" required>
+        </div>
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="4" required>{{ form_data.description }}</textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date">Event Date</label>
+                <input type="date" id="date" name="date" value="{{ form_data.date }}" required>
+            </div>
+            <div class="form-group">
+                <label for="deadline">Registration Deadline</label>
+                <input type="date" id="deadline" name="deadline" value="{{ form_data.deadline }}" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="venue">Venue</label>
+                <input type="text" id="venue" name="venue" value="{{ form_data.venue }}" required>
+            </div>
+            <div class="form-group">
+                <label for="seat_limit">Seat Limit</label>
+                <input type="number" id="seat_limit" name="seat_limit" min="1" value="{{ form_data.seat_limit }}" required>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn">{{ submit_label }}</button>
+            <a class="btn btn-secondary" href="{{ url_for('admin.list_events') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

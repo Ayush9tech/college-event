@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Event Portal{% endblock %} - {{ config.COLLEGE_NAME }}</title>
+
+    <!-- Favicons generated from logo.png -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='images/favicon-16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+
+    <!-- Google Fonts: Poppins (headings) and Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Set theme before first paint to prevent flash -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem("uptti-theme");
+            var theme = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
+    <!-- Design system stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a class="brand" href="{{ url_for('home') }}">
+                <img class="brand-logo" src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="{{ config.COLLEGE_NAME }} logo" width="36" height="36">
+                <span class="brand-text">
+                    <span class="brand-title">{{ config.COLLEGE_NAME }}</span>
+                    <span class="brand-subtitle">Events Portal</span>
+                </span>
+            </a>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" type="button" class="icon-btn" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle theme">
+                    <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+                    </svg>
+                    <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                    </svg>
+                </button>
+
+                <button id="menu-toggle" type="button" class="icon-btn menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav id="nav-menu" class="nav-menu" aria-label="Primary navigation">
+                <div class="nav-links">
+                    <a class="nav-link {% if request.endpoint == 'home' %}is-active{% endif %}" href="{{ url_for('home') }}">Home</a>
+                    <a class="nav-link {% if request.endpoint == 'events.list_events' %}is-active{% endif %}" href="{{ url_for('events.list_events') }}">Events</a>
+                    {% if g.user %}
+                        {% if g.user['role'] == 'admin' %}
+                            <a class="nav-link {% if request.blueprint == 'admin' %}is-active{% endif %}" href="{{ url_for('admin.list_events') }}">Dashboard</a>
+                        {% else %}
+                            <a class="nav-link {% if request.endpoint == 'events.my_events' %}is-active{% endif %}" href="{{ url_for('events.my_events') }}">My Events</a>
+                        {% endif %}
+                    {% endif %}
+                    <a class="nav-link {% if request.endpoint == 'certificates.verify' %}is-active{% endif %}" href="{{ url_for('certificates.verify') }}">Verify</a>
+                </div>
+
+                <div class="nav-actions">
+                    {% if g.user %}
+                        <span class="nav-user">
+                            <span class="avatar avatar-{{ (g.user['id'] % 4) + 1 }}" aria-hidden="true">{{ g.user['name'][:1]|upper }}</span>
+                            <span>{{ g.user['name'] }}</span>
+                            <span class="nav-role">{{ g.user['role'] }}</span>
+                        </span>
+                        <form class="inline-form" method="post" action="{{ url_for('auth.logout') }}">
+                            <button type="submit" class="btn btn-outline btn-small">Logout</button>
+                        </form>
+                    {% else %}
+                        <a class="btn btn-outline btn-small" href="{{ url_for('auth.login') }}">Login</a>
+                        <a class="btn btn-primary btn-small" href="{{ url_for('auth.register') }}">Register</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="toast-container" role="status" aria-live="polite">
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main id="main-content" class="{% block main_class %}container main-container{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-strip-wrap">
+            <img class="footer-strip" src="{{ url_for('static', filename='images/footer.png') }}" alt="Illustrated skyline of Kanpur with textile mill chimneys, river bridge, and modern campus" width="2986" height="1280" loading="lazy">
+        </div>
+        <div class="container footer-body">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">
+                        <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="{{ config.COLLEGE_NAME }} logo" width="34" height="34" loading="lazy">
+                        <h3>{{ config.COLLEGE_NAME }}</h3>
+                    </div>
+                    <p class="footer-text">Department of Computer Science &amp; Engineering. Event registration, attendance tracking, and QR-verified digital certificates.</p>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('home') }}">Home</a></li>
+                        <li><a href="{{ url_for('events.list_events') }}">Upcoming Events</a></li>
+                        <li><a href="{{ url_for('certificates.verify') }}">Verify Certificate</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-heading">Account</h4>
+                    <ul class="footer-links">
+                        {% if g.user %}
+                            {% if g.user['role'] == 'admin' %}
+                                <li><a href="{{ url_for('admin.list_events') }}">Admin Dashboard</a></li>
+                            {% else %}
+                                <li><a href="{{ url_for('events.my_events') }}">My Events</a></li>
+                            {% endif %}
+                        {% else %}
+                            <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+                            <li><a href="{{ url_for('auth.register') }}">Student Register</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; {{ config.COLLEGE_NAME }} &mdash; Department of CSE</span>
+                <span>Tech meets textile</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shared confirmation modal for destructive actions -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" hidden>
+        <div class="modal">
+            <h3 id="confirm-modal-title">Please confirm</h3>
+            <p id="confirm-modal-message">Are you sure you want to continue?</p>
+            <div class="modal-actions">
+                <button type="button" id="confirm-modal-cancel" class="btn btn-outline btn-small">Cancel</button>
+                <button type="button" id="confirm-modal-ok" class="btn btn-danger btn-small">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/ui.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
