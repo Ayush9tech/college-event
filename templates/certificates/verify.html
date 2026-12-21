@@ -2,36 +2,88 @@
 {% block title %}Verify Certificate{% endblock %}
 
 {% block content %}
-<div class="card card-wide">
-    <h2>Verify Certificate</h2>
-    <form method="get" action="{{ url_for('certificates.verify') }}">
-        <div class="form-group">
-            <label for="code">Certificate ID</label>
-            <input type="text" id="code" name="code" value="{{ code }}" placeholder="e.g. UPTTI-2026-A1B2C3D4" required>
-        </div>
-        <button type="submit" class="btn">Verify</button>
-    </form>
+<div class="verify-shell">
+    <div class="verify-visual">
+        <img
+            src="{{ url_for('static', filename='images/verify.png') }}"
+            alt="Verification shield with QR code and certificate"
+            width="2304"
+            height="1728"
+        >
+        <h2>Instant Verification</h2>
+        <p class="text-muted">Enter the unique certificate ID printed on the PDF or scan the QR code to confirm authenticity.</p>
+    </div>
 
-    {% if searched %}
-        {% if not code %}
-            <div class="flash error verify-result">Please enter a certificate ID.</div>
-        {% elif certificate %}
-            <div class="verify-box verify-valid">
-                <h3>Valid Certificate</h3>
-                <p><strong>Certificate ID:</strong> {{ certificate['cert_code'] }}</p>
-                <p><strong>Student Name:</strong> {{ certificate['student_name'] }}</p>
-                <p><strong>Roll Number:</strong> {{ certificate['roll_no'] or '-' }}</p>
-                <p><strong>Event:</strong> {{ certificate['event_title'] }}</p>
-                <p><strong>Event Date:</strong> {{ certificate['event_date'] }}</p>
-                <p><strong>Venue:</strong> {{ certificate['venue'] }}</p>
-                <p><strong>Issued On:</strong> {{ certificate['issued_on'] }}</p>
+    <div class="verify-panel">
+        <h1>Verify Certificate</h1>
+        <p class="text-muted verify-lead">Check whether a {{ config.COLLEGE_NAME }} event certificate is genuine.</p>
+
+        <form method="get" action="{{ url_for('certificates.verify') }}" class="verify-form">
+            <div class="form-group">
+                <label for="code">Certificate ID</label>
+                <input
+                    type="text"
+                    id="code"
+                    name="code"
+                    value="{{ code }}"
+                    placeholder="e.g. UPTTI-2026-A1B2C3D4"
+                    autocomplete="off"
+                    required
+                >
             </div>
-        {% else %}
-            <div class="verify-box verify-invalid">
-                <h3>Invalid Certificate</h3>
-                <p>No valid certificate was found for ID <strong>{{ code }}</strong>.</p>
-            </div>
+            <button type="submit" class="btn btn-primary btn-block">Verify Certificate</button>
+        </form>
+
+        {% if searched %}
+            {% if not code %}
+                <div class="flash error verify-result">Please enter a certificate ID.</div>
+            {% elif certificate %}
+                <div class="verify-box verify-valid" role="status">
+                    <div class="verify-box-head">
+                        <span class="badge badge-green">Verified</span>
+                        <h3>Valid Certificate</h3>
+                    </div>
+                    <dl class="verify-details">
+                        <div>
+                            <dt>Certificate ID</dt>
+                            <dd>{{ certificate['cert_code'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>Student Name</dt>
+                            <dd>{{ certificate['student_name'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>Roll Number</dt>
+                            <dd>{{ certificate['roll_no'] or '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt>Event</dt>
+                            <dd>{{ certificate['event_title'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>Event Date</dt>
+                            <dd>{{ certificate['event_date'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>Venue</dt>
+                            <dd>{{ certificate['venue'] }}</dd>
+                        </div>
+                        <div>
+                            <dt>Issued On</dt>
+                            <dd>{{ certificate['issued_on'] }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            {% else %}
+                <div class="verify-box verify-invalid" role="alert">
+                    <div class="verify-box-head">
+                        <span class="badge badge-red">Not Found</span>
+                        <h3>Invalid Certificate</h3>
+                    </div>
+                    <p>No valid certificate was found for ID <strong>{{ code }}</strong>. Double-check the ID or contact the event coordinator.</p>
+                </div>
+            {% endif %}
         {% endif %}
-    {% endif %}
+    </div>
 </div>
 {% endblock %}

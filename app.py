@@ -63,6 +63,14 @@ def create_app(test_config=None):
             today=today_str,
         )
 
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def server_error(error):
+        return render_template("errors/500.html"), 500
+
     return app
 
 

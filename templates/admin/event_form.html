@@ -1,17 +1,24 @@
-{% extends "base.html" %}
+{% extends "admin/_layout.html" %}
 {% block title %}{{ page_title }}{% endblock %}
 
-{% block content %}
-<div class="card card-wide">
-    <h2>{{ page_title }}</h2>
+{% block admin_content %}
+<div class="page-header">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p class="text-muted">Fill in the event schedule, venue, and seat limit.</p>
+    </div>
+    <a class="btn btn-outline btn-small" href="{{ url_for('admin.list_events') }}">Back to Events</a>
+</div>
+
+<div class="card card-wide admin-form-card">
     <form method="post">
         <div class="form-group">
             <label for="title">Event Title</label>
-            <input type="text" id="title" name="title" value="{{ form_data.title }}" required>
+            <input type="text" id="title" name="title" value="{{ form_data.title }}" placeholder="e.g. Python Bootcamp" required>
         </div>
         <div class="form-group">
             <label for="description">Description</label>
-            <textarea id="description" name="description" rows="4" required>{{ form_data.description }}</textarea>
+            <textarea id="description" name="description" rows="4" placeholder="Short overview of what students will learn or do..." required>{{ form_data.description }}</textarea>
         </div>
         <div class="form-row">
             <div class="form-group">
@@ -26,7 +33,7 @@
         <div class="form-row">
             <div class="form-group">
                 <label for="venue">Venue</label>
-                <input type="text" id="venue" name="venue" value="{{ form_data.venue }}" required>
+                <input type="text" id="venue" name="venue" value="{{ form_data.venue }}" placeholder="e.g. Seminar Hall A" required>
             </div>
             <div class="form-group">
                 <label for="seat_limit">Seat Limit</label>
@@ -34,8 +41,8 @@
             </div>
         </div>
         <div class="actions">
-            <button type="submit" class="btn">{{ submit_label }}</button>
-            <a class="btn btn-secondary" href="{{ url_for('admin.list_events') }}">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            <a class="btn btn-outline" href="{{ url_for('admin.list_events') }}">Cancel</a>
         </div>
     </form>
 </div>

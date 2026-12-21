@@ -1,77 +1,111 @@
-{% extends "base.html" %}
+{% extends "admin/_layout.html" %}
 {% block title %}Registrations - {{ event['title'] }}{% endblock %}
 
-{% block content %}
+{% block admin_content %}
+{% set cert_issued_count = registrations|selectattr('cert_code')|list|length %}
+
 <div class="page-header">
     <div>
-        <h1>{{ event['title'] }} - Registrations</h1>
-        <p class="event-meta" style="margin-bottom: 0;">
-            Date: {{ event['date'] }} |
-            Venue: {{ event['venue'] }} |
-            Registered: {{ registrations|length }} / {{ event['seat_limit'] }} |
-            Present: {{ present_count }}
-        </p>
+        <div class="breadcrumb" style="margin-bottom: 6px;">
+            <a href="{{ url_for('admin.list_events') }}">&larr; Back to Events</a>
+        </div>
+        <h1>{{ event['title'] }}</h1>
+        <p class="text-muted">{{ event['date'] }} &bull; {{ event['venue'] }} &bull; Deadline: {{ event['deadline'] }}</p>
     </div>
     <div class="actions">
         <form class="inline-form" method="post" action="{{ url_for('certificates.generate_for_event', event_id=event['id']) }}">
-            <button type="submit" class="btn">Generate Certificates</button>
+            <button type="submit" class="btn btn-primary">Generate Certificates</button>
         </form>
-        <a class="btn btn-secondary" href="{{ url_for('admin.list_events') }}">Back to Events</a>
+        <a class="btn btn-outline" href="{{ url_for('admin.edit_event', event_id=event['id']) }}">Edit Event</a>
+    </div>
+</div>
+
+<!-- Event Registration Summary Cards -->
+<div class="summary-grid summary-grid-3">
+    <div class="summary-card accent-teal">
+        <span class="summary-label">Registered / Seats</span>
+        <strong class="summary-value">{{ registrations|length }} / {{ event['seat_limit'] }}</strong>
+    </div>
+    <div class="summary-card accent-saffron">
+        <span class="summary-label">Marked Present</span>
+        <strong class="summary-value">{{ present_count }}</strong>
+    </div>
+    <div class="summary-card accent-indigo">
+        <span class="summary-label">Certificates Issued</span>
+        <strong class="summary-value">{{ cert_issued_count }}</strong>
     </div>
 </div>
 
 {% if registrations %}
-<table class="table">
-    <thead>
-        <tr>
-            <th>Roll No</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Registered On</th>
-            <th>Attendance</th>
-            <th>Action</th>
-            <th>Certificate</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for reg in registrations %}
-        <tr>
-            <td>{{ reg['roll_no'] or '-' }}</td>
-            <td>{{ reg['name'] }}</td>
-            <td>{{ reg['email'] }}</td>
-            <td>{{ reg['registered_on'] }}</td>
-            <td>
-                {% if reg['attended'] == 1 %}
-                    <span class="badge badge-green">Present</span>
-                {% else %}
-                    <span class="badge badge-gray">Absent</span>
-                {% endif %}
-            </td>
-            <td>
-                <form class="inline-form" method="post" action="{{ url_for('admin.mark_attendance', event_id=event['id'], registration_id=reg['registration_id']) }}">
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Roll No</th>
+                <th>Email</th>
+                <th>Registered On</th>
+                <th>Attendance</th>
+                <th>Action</th>
+                <th>Certificate</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reg in registrations %}
+            <tr>
+                <td>
+                    <div class="table-event-cell">
+                        <span class="avatar avatar-{{ (loop.index0 % 4) + 1 }}" aria-hidden="true">{{ reg['name'][:1]|upper }}</span>
+                        <strong>{{ reg['name'] }}</strong>
+                    </div>
+                </td>
+                <td>{{ reg['roll_no'] or '-' }}</td>
+                <td>{{ reg['email'] }}</td>
+                <td>{{ reg['registered_on'] }}</td>
+                <td>
                     {% if reg['attended'] == 1 %}
-                        <input type="hidden" name="attended" value="0">
-                        <button type="submit" class="btn btn-small btn-secondary">Mark Absent</button>
+                        <span class="badge badge-green">Present</span>
                     {% else %}
-                        <input type="hidden" name="attended" value="1">
-                        <button type="submit" class="btn btn-small">Mark Present</button>
+                        <span class="badge badge-gray">Absent</span>
                     {% endif %}
-                </form>
-            </td>
-            <td>
-                {% if reg['cert_code'] %}
-                    <a href="{{ url_for('certificates.download', cert_code=reg['cert_code']) }}">{{ reg['cert_code'] }}</a>
-                {% elif reg['attended'] == 1 %}
-                    <span class="badge badge-gray">Pending</span>
-                {% else %}
-                    -
-                {% endif %}
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+                </td>
+                <td>
+                    <form class="inline-form" method="post" action="{{ url_for('admin.mark_attendance', event_id=event['id'], registration_id=reg['registration_id']) }}">
+                        {% if reg['attended'] == 1 %}
+                            <input type="hidden" name="attended" value="0">
+                            <button type="submit" class="btn btn-small btn-outline">Mark Absent</button>
+                        {% else %}
+                            <input type="hidden" name="attended" value="1">
+                            <button type="submit" class="btn btn-small btn-secondary">Mark Present</button>
+                        {% endif %}
+                    </form>
+                </td>
+                <td>
+                    {% if reg['cert_code'] %}
+                        <a class="badge badge-teal" href="{{ url_for('certificates.download', cert_code=reg['cert_code']) }}">{{ reg['cert_code'] }}</a>
+                    {% elif reg['attended'] == 1 %}
+                        <span class="badge badge-amber">Pending</span>
+                    {% else %}
+                        <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p>No students have registered for this event yet.</p>
+<div class="empty-state">
+    <div class="empty-placeholder" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+    </div>
+    <h3>No registrations yet</h3>
+    <p>Once students register for this event, they will appear here for attendance and certificates.</p>
+    <a class="btn btn-secondary btn-small" href="{{ url_for('admin.list_events') }}">Back to Events</a>
+</div>
 {% endif %}
 {% endblock %}

@@ -1,44 +1,103 @@
-{% extends "base.html" %}
-{% block title %}Manage Events{% endblock %}
+{% extends "admin/_layout.html" %}
+{% from "_macros.html" import category_image %}
 
-{% block content %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block admin_content %}
 <div class="page-header">
-    <h1>Manage Events</h1>
-    <a class="btn" href="{{ url_for('admin.create_event') }}">Create Event</a>
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p class="text-muted">Manage events, track attendance, and issue certificates.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.create_event') }}">+ Create Event</a>
+</div>
+
+<!-- Summary Cards -->
+<div class="summary-grid" aria-label="Dashboard summary">
+    <div class="summary-card accent-indigo">
+        <span class="summary-label">Total Events</span>
+        <strong class="summary-value">{{ summary.events }}</strong>
+    </div>
+    <div class="summary-card accent-teal">
+        <span class="summary-label">Registrations</span>
+        <strong class="summary-value">{{ summary.registrations }}</strong>
+    </div>
+    <div class="summary-card accent-saffron">
+        <span class="summary-label">Attendance Marked</span>
+        <strong class="summary-value">{{ summary.attendance }}</strong>
+    </div>
+    <div class="summary-card accent-navy">
+        <span class="summary-label">Certificates Issued</span>
+        <strong class="summary-value">{{ summary.certificates }}</strong>
+    </div>
+</div>
+
+<div class="admin-section-title">
+    <h2>All Events</h2>
 </div>
 
 {% if events %}
-<table class="table">
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Date</th>
-            <th>Deadline</th>
-            <th>Venue</th>
-            <th>Seats</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for event in events %}
-        <tr>
-            <td>{{ event['title'] }}</td>
-            <td>{{ event['date'] }}</td>
-            <td>{{ event['deadline'] }}</td>
-            <td>{{ event['venue'] }}</td>
-            <td>{{ event['registered_count'] }} / {{ event['seat_limit'] }}</td>
-            <td class="actions">
-                <a class="btn btn-small" href="{{ url_for('admin.view_registrations', event_id=event['id']) }}">Registrations</a>
-                <a class="btn btn-small btn-secondary" href="{{ url_for('admin.edit_event', event_id=event['id']) }}">Edit</a>
-                <form class="inline-form" method="post" action="{{ url_for('admin.delete_event', event_id=event['id']) }}" onsubmit="return confirm('Delete this event?');">
-                    <button type="submit" class="btn btn-small btn-danger">Delete</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Deadline</th>
+                <th>Venue</th>
+                <th>Seats</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            {% set img_file = category_image(event['title'])|trim %}
+            {% set pct = ((event['registered_count'] / event['seat_limit']) * 100)|round(0, 'floor')|int if event['seat_limit'] > 0 else 100 %}
+            <tr>
+                <td>
+                    <div class="table-event-cell">
+                        <img
+                            class="table-thumb"
+                            src="{{ url_for('static', filename='images/' + img_file) }}"
+                            alt="{{ event['title'] }}"
+                            width="64"
+                            height="48"
+                            loading="lazy"
+                        >
+                        <strong>{{ event['title'] }}</strong>
+                    </div>
+                </td>
+                <td>{{ event['date'] }}</td>
+                <td>{{ event['deadline'] }}</td>
+                <td>{{ event['venue'] }}</td>
+                <td>
+                    <div class="seats-cell">
+                        <span>{{ event['registered_count'] }} / {{ event['seat_limit'] }}</span>
+                        <div class="progress" aria-hidden="true">
+                            <div class="progress-bar {% if event['registered_count'] >= event['seat_limit'] %}is-full{% elif pct >= 80 %}is-warning{% endif %}" style="width: {{ pct if pct <= 100 else 100 }}%;"></div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a class="btn btn-small btn-primary" href="{{ url_for('admin.view_registrations', event_id=event['id']) }}">Registrations</a>
+                        <a class="btn btn-small btn-secondary" href="{{ url_for('admin.edit_event', event_id=event['id']) }}">Edit</a>
+                        <form class="inline-form" method="post" action="{{ url_for('admin.delete_event', event_id=event['id']) }}" data-confirm="Delete '{{ event['title'] }}' and all of its registrations?">
+                            <button type="submit" class="btn btn-small btn-danger" data-no-loading>Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p>No events found. Click "Create Event" to add one.</p>
+<div class="empty-state">
+    <img src="{{ url_for('static', filename='images/empty-events.png') }}" alt="No events created yet" width="2048" height="2048" loading="lazy">
+    <h3>No events yet</h3>
+    <p>Create your first college event to start accepting student registrations.</p>
+    <a class="btn btn-primary btn-small" href="{{ url_for('admin.create_event') }}">Create Event</a>
+</div>
 {% endif %}
 {% endblock %}

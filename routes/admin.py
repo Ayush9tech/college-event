@@ -74,7 +74,15 @@ def list_events():
         ORDER BY e.date DESC
         """
     ).fetchall()
-    return render_template("admin/events.html", events=events)
+
+    summary = {
+        "events": len(events),
+        "registrations": db.execute("SELECT COUNT(*) AS c FROM registrations").fetchone()["c"],
+        "attendance": db.execute("SELECT COUNT(*) AS c FROM registrations WHERE attended = 1").fetchone()["c"],
+        "certificates": db.execute("SELECT COUNT(*) AS c FROM certificates").fetchone()["c"],
+    }
+
+    return render_template("admin/events.html", events=events, summary=summary)
 
 
 @bp.route("/events/new", methods=("GET", "POST"))

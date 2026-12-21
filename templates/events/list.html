@@ -1,48 +1,150 @@
 {% extends "base.html" %}
+{% from "_macros.html" import category_image, category_label %}
+
 {% block title %}Upcoming Events{% endblock %}
 
 {% block content %}
 <div class="page-header">
-    <h1>Upcoming Events</h1>
+    <div>
+        <h1>Upcoming Events</h1>
+        <p class="text-muted">Browse workshops, hackathons, and campus activities at {{ config.COLLEGE_NAME }}.</p>
+    </div>
+</div>
+
+<!-- Search & Date Filter Bar -->
+<div class="filter-bar" role="search" aria-label="Filter events">
+    <div class="filter-search">
+        <label for="event-search" class="sr-only">Search events</label>
+        <input
+            type="search"
+            id="event-search"
+            placeholder="Search by title, venue, or keyword..."
+            value="{{ request.args.get('q', '') }}"
+        >
+    </div>
+    <div class="filter-date">
+        <label for="event-date-filter" class="sr-only">Filter by date</label>
+        <select id="event-date-filter">
+            <option value="all">All dates</option>
+            <option value="7">Next 7 days</option>
+            <option value="30">Next 30 days</option>
+        </select>
+    </div>
+    <button type="button" id="event-filter-reset" class="btn btn-outline btn-small">Reset</button>
+</div>
+
+<!-- Category Filter Chips -->
+{% set chips = ['All', 'Hackathon', 'Coding', 'Web Design', 'AI & ML', 'IoT & Robotics', 'Cultural', 'Sports', 'Fashion & Textile', 'Lecture', 'Quiz'] %}
+<div class="chip-row" role="group" aria-label="Filter by category">
+    {% for chip in chips %}
+        <button
+            type="button"
+            class="chip {% if chip == 'All' %}is-active{% endif %}"
+            data-category-chip="{{ chip|lower }}"
+            aria-pressed="{{ 'true' if chip == 'All' else 'false' }}"
+        >{{ chip }}</button>
+    {% endfor %}
 </div>
 
 {% if events %}
-    {% for event in events %}
-        {% set seats_left = event['seat_limit'] - event['registered_count'] %}
-        {% set is_full = seats_left <= 0 %}
-        {% set deadline_passed = today > event['deadline'] %}
-        {% set is_registered = event['id'] in registered_event_ids %}
+    <div id="events-grid" class="events-grid" data-today="{{ today }}">
+        {% for event in events %}
+            {% set seats_left = event['seat_limit'] - event['registered_count'] %}
+            {% set filled_pct = ((event['registered_count'] / event['seat_limit']) * 100)|round(0, 'floor')|int if event['seat_limit'] > 0 else 100 %}
+            {% set is_full = seats_left <= 0 %}
+            {% set deadline_passed = today > event['deadline'] %}
+            {% set is_registered = event['id'] in registered_event_ids %}
+            {% set img_file = category_image(event['title'])|trim %}
+            {% set cat_name = category_label(event['title'])|trim|replace('&amp;', '&') %}
 
-        <div class="event-card">
-            <h3>{{ event['title'] }}</h3>
-            <p class="event-meta">
-                Date: {{ event['date'] }} |
-                Venue: {{ event['venue'] }} |
-                Deadline: {{ event['deadline'] }} |
-                Seats left: {{ seats_left if seats_left > 0 else 0 }} / {{ event['seat_limit'] }}
-            </p>
-            <p class="event-desc">{{ event['description'] }}</p>
+            <article
+                class="event-tile"
+                data-event-card
+                data-title="{{ event['title']|lower }}"
+                data-desc="{{ event['description']|lower }}"
+                data-venue="{{ event['venue']|lower }}"
+                data-category="{{ cat_name|lower }}"
+                data-date="{{ event['date'] }}"
+                data-deadline="{{ event['deadline'] }}"
+            >
+                <a class="event-tile-media" href="{{ url_for('events.event_detail', event_id=event['id']) }}">
+                    <img
+                        src="{{ url_for('static', filename='images/' + img_file) }}"
+                        alt="{{ event['title'] }}"
+                        width="2304"
+                        height="1728"
+                        loading="lazy"
+                    >
+                    <span class="event-tile-tag">{{ cat_name }}</span>
+                </a>
 
-            <div class="actions">
-                {% if not g.user %}
-                    <a class="btn btn-small btn-secondary" href="{{ url_for('auth.login') }}">Login to Register</a>
-                {% elif g.user['role'] == 'admin' %}
-                    <span class="badge badge-gray">Admin View</span>
-                {% elif is_registered %}
-                    <span class="badge badge-green">Registered</span>
-                {% elif deadline_passed %}
-                    <span class="badge badge-red">Deadline Passed</span>
-                {% elif is_full %}
-                    <span class="badge badge-red">Seats Full</span>
-                {% else %}
-                    <form method="post" action="{{ url_for('events.register_for_event', event_id=event['id']) }}">
-                        <button type="submit" class="btn btn-small">Register</button>
-                    </form>
-                {% endif %}
-            </div>
-        </div>
-    {% endfor %}
+                <div class="event-tile-body">
+                    <div class="event-tile-badges">
+                        {% if is_registered %}
+                            <span class="badge badge-green">Registered</span>
+                        {% endif %}
+                        {% if is_full %}
+                            <span class="badge badge-red">Full</span>
+                        {% elif deadline_passed %}
+                            <span class="badge badge-red">Deadline Passed</span>
+                        {% else %}
+                            <span class="badge badge-amber" data-closing-soon="{{ event['deadline'] }}" hidden>Closing soon</span>
+                        {% endif %}
+                    </div>
+
+                    <h3>
+                        <a class="event-title-link" href="{{ url_for('events.event_detail', event_id=event['id']) }}">{{ event['title'] }}</a>
+                    </h3>
+                    <p class="event-tile-meta">{{ event['date'] }} &bull; {{ event['venue'] }}</p>
+                    <p class="event-tile-meta">Deadline: {{ event['deadline'] }}</p>
+                    <p class="event-tile-desc">{{ event['description'] }}</p>
+
+                    <div class="event-tile-seats">
+                        <div class="seats-label">
+                            <span>{{ seats_left if seats_left > 0 else 0 }} seats left</span>
+                            <span>{{ event['registered_count'] }} / {{ event['seat_limit'] }}</span>
+                        </div>
+                        <div class="progress" aria-label="Seat availability">
+                            <div class="progress-bar {% if is_full %}is-full{% elif filled_pct >= 80 %}is-warning{% endif %}" style="width: {{ filled_pct if filled_pct <= 100 else 100 }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="event-tile-footer">
+                        <a class="btn btn-outline btn-small" href="{{ url_for('events.event_detail', event_id=event['id']) }}">Details</a>
+                        {% if not g.user %}
+                            <a class="btn btn-secondary btn-small" href="{{ url_for('auth.login') }}">Login to Register</a>
+                        {% elif g.user['role'] == 'admin' %}
+                            <span class="badge badge-gray">Admin View</span>
+                        {% elif is_registered %}
+                            <span class="badge badge-green">Registered</span>
+                        {% elif deadline_passed %}
+                            <button type="button" class="btn btn-small" disabled>Closed</button>
+                        {% elif is_full %}
+                            <button type="button" class="btn btn-small" disabled>Full</button>
+                        {% else %}
+                            <form class="inline-form" method="post" action="{{ url_for('events.register_for_event', event_id=event['id']) }}">
+                                <button type="submit" class="btn btn-primary btn-small">Register</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+
+    <!-- Empty state shown by JS when search/filter matches 0 cards -->
+    <div id="events-empty-filter" class="empty-state" hidden>
+        <img src="{{ url_for('static', filename='images/empty-events.png') }}" alt="No matching events" width="2048" height="2048" loading="lazy">
+        <h3>No events match your filters</h3>
+        <p>Try clearing your search keyword or picking a different category.</p>
+        <button type="button" id="event-empty-reset" class="btn btn-secondary btn-small">Show all events</button>
+    </div>
 {% else %}
-    <p>No upcoming events right now.</p>
+    <div class="empty-state">
+        <img src="{{ url_for('static', filename='images/empty-events.png') }}" alt="No upcoming events" width="2048" height="2048" loading="lazy">
+        <h3>No upcoming events right now</h3>
+        <p>Check back soon for new workshops, hackathons, and campus sessions.</p>
+        <a class="btn btn-secondary btn-small" href="{{ url_for('home') }}">Back to Home</a>
+    </div>
 {% endif %}
 {% endblock %}

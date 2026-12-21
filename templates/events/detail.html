@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_macros.html" import category_image, category_label %}
+
+{% block title %}{{ event['title'] }}{% endblock %}
+
+{% block content %}
+{% set seats_left = event['seat_limit'] - registered_count %}
+{% set filled_pct = ((registered_count / event['seat_limit']) * 100)|round(0, 'floor')|int if event['seat_limit'] > 0 else 100 %}
+{% set is_full = seats_left <= 0 %}
+{% set deadline_passed = today > event['deadline'] %}
+{% set img_file = category_image(event['title'])|trim %}
+{% set cat_name = category_label(event['title'])|trim|replace('&amp;', '&') %}
+
+<div class="breadcrumb">
+    <a href="{{ url_for('events.list_events') }}">&larr; Back to Upcoming Events</a>
+</div>
+
+<div class="event-detail-grid">
+    <div class="event-detail-main">
+        <div class="event-detail-banner">
+            <img
+                src="{{ url_for('static', filename='images/' + img_file) }}"
+                alt="{{ event['title'] }}"
+                width="2304"
+                height="1728"
+            >
+            <span class="event-tile-tag">{{ cat_name }}</span>
+        </div>
+
+        <div class="detail-body">
+            <div class="event-tile-badges">
+                {% if is_registered %}
+                    <span class="badge badge-green">Registered</span>
+                {% endif %}
+                {% if is_full %}
+                    <span class="badge badge-red">Seats Full</span>
+                {% elif deadline_passed %}
+                    <span class="badge badge-red">Deadline Passed</span>
+                {% else %}
+                    <span class="badge badge-teal">Open for Registration</span>
+                {% endif %}
+            </div>
+
+            <h1>{{ event['title'] }}</h1>
+            <p class="detail-description">{{ event['description'] }}</p>
+        </div>
+    </div>
+
+    <aside class="event-detail-sidebar">
+        <div class="detail-card">
+            <h2>Event Details</h2>
+            <dl class="detail-meta-list">
+                <div>
+                    <dt>Date</dt>
+                    <dd>{{ event['date'] }}</dd>
+                </div>
+                <div>
+                    <dt>Venue</dt>
+                    <dd>{{ event['venue'] }}</dd>
+                </div>
+                <div>
+                    <dt>Registration Deadline</dt>
+                    <dd>{{ event['deadline'] }}</dd>
+                </div>
+                <div>
+                    <dt>Total Seats</dt>
+                    <dd>{{ event['seat_limit'] }}</dd>
+                </div>
+            </dl>
+
+            <div class="event-tile-seats">
+                <div class="seats-label">
+                    <span>{{ seats_left if seats_left > 0 else 0 }} seats left</span>
+                    <span>{{ registered_count }} / {{ event['seat_limit'] }} filled</span>
+                </div>
+                <div class="progress" aria-label="Seat capacity">
+                    <div class="progress-bar {% if is_full %}is-full{% elif filled_pct >= 80 %}is-warning{% endif %}" style="width: {{ filled_pct if filled_pct <= 100 else 100 }}%;"></div>
+                </div>
+            </div>
+
+            <div class="countdown-box" data-countdown-deadline="{{ event['deadline'] }}">
+                <span class="countdown-label">Registration closes in</span>
+                <strong class="countdown-value">Calculating...</strong>
+            </div>
+
+            <div class="detail-cta">
+                {% if not g.user %}
+                    <a class="btn btn-secondary btn-block" href="{{ url_for('auth.login') }}">Login to Register</a>
+                {% elif g.user['role'] == 'admin' %}
+                    <button type="button" class="btn btn-outline btn-block" disabled>Admin account cannot register</button>
+                    <a class="btn btn-secondary btn-block btn-small" href="{{ url_for('admin.view_registrations', event_id=event['id']) }}">View Registrations</a>
+                {% elif is_registered %}
+                    <button type="button" class="btn btn-outline btn-block" disabled>Already Registered</button>
+                    <a class="btn btn-secondary btn-block btn-small" href="{{ url_for('events.my_events') }}">Go to My Events</a>
+                {% elif deadline_passed %}
+                    <button type="button" class="btn btn-outline btn-block" disabled>Registration Closed</button>
+                {% elif is_full %}
+                    <button type="button" class="btn btn-outline btn-block" disabled>Seats Full</button>
+                {% else %}
+                    <form method="post" action="{{ url_for('events.register_for_event', event_id=event['id']) }}">
+                        <button type="submit" class="btn btn-primary btn-block">Register Now</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

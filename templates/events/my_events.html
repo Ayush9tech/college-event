@@ -1,52 +1,159 @@
 {% extends "base.html" %}
+{% from "_macros.html" import category_image %}
+
 {% block title %}My Events{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>My Events</h1>
-    <a class="btn btn-secondary" href="{{ url_for('events.list_events') }}">Browse Events</a>
-</div>
+{% set total_count = registrations|length %}
+{% set attended_count = registrations|selectattr('attended', 'equalto', 1)|list|length %}
+{% set cert_count = registrations|selectattr('cert_code')|list|length %}
+{% set upcoming_count = total_count - attended_count %}
+
+<!-- Registration Success Confirmation Banner (shown automatically by ui.js right after registering) -->
+<section id="registration-success-banner" class="success-banner" hidden aria-live="polite">
+    <img
+        src="{{ url_for('static', filename='images/success.png') }}"
+        alt="Registration confirmed ticket with green checkmark"
+        width="2048"
+        height="2048"
+    >
+    <div>
+        <h2>You're registered!</h2>
+        <p id="registration-success-text" class="text-muted">Your seat is confirmed. Attend the event to unlock your QR-verified certificate.</p>
+    </div>
+    <button type="button" class="toast-close" id="success-banner-close" aria-label="Dismiss confirmation">&times;</button>
+</section>
+
+<!-- Student Profile & Summary Header -->
+<section class="student-header">
+    <div class="student-profile">
+        <span class="avatar avatar-lg avatar-{{ (g.user['id'] % 4) + 1 }}" aria-hidden="true">{{ g.user['name'][:1]|upper }}</span>
+        <div>
+            <h1>My Events</h1>
+            <p class="text-muted">
+                {{ g.user['name'] }}
+                {% if g.user['roll_no'] %}&bull; {{ g.user['roll_no'] }}{% endif %}
+                &bull; {{ g.user['email'] }}
+            </p>
+        </div>
+    </div>
+
+    <div class="student-stats">
+        <div class="mini-stat">
+            <strong>{{ total_count }}</strong>
+            <span>Registered</span>
+        </div>
+        <div class="mini-stat">
+            <strong>{{ attended_count }}</strong>
+            <span>Attended</span>
+        </div>
+        <div class="mini-stat">
+            <strong>{{ cert_count }}</strong>
+            <span>Certificates</span>
+        </div>
+        <a class="btn btn-secondary btn-small" href="{{ url_for('events.list_events') }}">Browse Events</a>
+    </div>
+</section>
 
 {% if registrations %}
-<table class="table">
-    <thead>
-        <tr>
-            <th>Event</th>
-            <th>Date</th>
-            <th>Venue</th>
-            <th>Registered On</th>
-            <th>Status</th>
-            <th>Certificate</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for reg in registrations %}
-        <tr>
-            <td>{{ reg['title'] }}</td>
-            <td>{{ reg['date'] }}</td>
-            <td>{{ reg['venue'] }}</td>
-            <td>{{ reg['registered_on'] }}</td>
-            <td>
-                {% if reg['attended'] == 1 %}
-                    <span class="badge badge-green">Attended</span>
-                {% else %}
-                    <span class="badge badge-gray">Registered</span>
-                {% endif %}
-            </td>
-            <td>
-                {% if reg['attended'] == 1 and reg['cert_code'] %}
-                    <a class="btn btn-small" href="{{ url_for('certificates.download', cert_code=reg['cert_code']) }}">Download PDF</a>
-                {% elif reg['attended'] == 1 %}
-                    <span class="badge badge-gray">Pending</span>
-                {% else %}
-                    -
-                {% endif %}
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <!-- Dashboard Tabs -->
+    <div class="tabs" role="tablist" aria-label="Filter registered events">
+        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab-filter="all">
+            All <span class="tab-count">{{ total_count }}</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab-filter="upcoming">
+            Upcoming <span class="tab-count">{{ upcoming_count }}</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab-filter="attended">
+            Attended <span class="tab-count">{{ attended_count }}</span>
+        </button>
+    </div>
+
+    <div class="table-wrap" id="my-events-table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th>Venue</th>
+                    <th>Registered On</th>
+                    <th>Status</th>
+                    <th>Certificate</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registrations %}
+                {% set img_file = category_image(reg['title'])|trim %}
+                <tr data-reg-row data-status="{{ 'attended' if reg['attended'] == 1 else 'upcoming' }}">
+                    <td>
+                        <div class="table-event-cell">
+                            <img
+                                class="table-thumb"
+                                src="{{ url_for('static', filename='images/' + img_file) }}"
+                                alt="{{ reg['title'] }}"
+                                width="64"
+                                height="48"
+                                loading="lazy"
+                            >
+                            <strong>{{ reg['title'] }}</strong>
+                        </div>
+                    </td>
+                    <td>{{ reg['date'] }}</td>
+                    <td>{{ reg['venue'] }}</td>
+                    <td>{{ reg['registered_on'] }}</td>
+                    <td>
+                        {% if reg['attended'] == 1 %}
+                            <span class="badge badge-green">Attended</span>
+                        {% else %}
+                            <span class="badge badge-indigo">Registered</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if reg['attended'] == 1 and reg['cert_code'] %}
+                            <a class="btn btn-primary btn-small" href="{{ url_for('certificates.download', cert_code=reg['cert_code']) }}">Download PDF</a>
+                        {% elif reg['attended'] == 1 %}
+                            <span class="badge badge-amber">Pending</span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty state for Upcoming tab -->
+    <div id="tab-empty-upcoming" class="empty-state" hidden>
+        <div class="empty-placeholder" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+        </div>
+        <h3>No upcoming registrations</h3>
+        <p>Explore new events and reserve your seat for the next campus workshop or fest.</p>
+        <a class="btn btn-primary btn-small" href="{{ url_for('events.list_events') }}">Browse Events</a>
+    </div>
+
+    <!-- Empty state for Attended tab (uses empty-certificates.png) -->
+    <div id="tab-empty-attended" class="empty-state" hidden>
+        <img src="{{ url_for('static', filename='images/empty-certificates.png') }}" alt="No certificates earned yet" width="2048" height="2048" loading="lazy">
+        <h3>No attended events yet</h3>
+        <p>Once an organizer marks you present at an event, it will show up here with your certificate.</p>
+        <a class="btn btn-secondary btn-small" href="{{ url_for('events.list_events') }}">Find an Event</a>
+    </div>
 {% else %}
-<p>You have not registered for any events yet.</p>
+    <div class="empty-state">
+        <div class="empty-placeholder" aria-hidden="true">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>
+            </svg>
+        </div>
+        <h3>No registrations yet</h3>
+        <p>You have not registered for any events yet. Browse upcoming events to reserve your first seat.</p>
+        <a class="btn btn-primary btn-small" href="{{ url_for('events.list_events') }}">Browse Upcoming Events</a>
+    </div>
 {% endif %}
 {% endblock %}

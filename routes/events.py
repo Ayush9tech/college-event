@@ -49,6 +49,36 @@ def list_events():
     )
 
 
+@bp.route("/events/<int:event_id>")
+def event_detail(event_id):
+    """Show full details for a single event (read-only view)."""
+    db = get_db()
+    event = db.execute("SELECT * FROM events WHERE id = ?", (event_id,)).fetchone()
+    if event is None:
+        abort(404)
+
+    registered_count = db.execute(
+        "SELECT COUNT(*) AS count FROM registrations WHERE event_id = ?",
+        (event_id,),
+    ).fetchone()["count"]
+
+    is_registered = False
+    if g.user is not None:
+        existing = db.execute(
+            "SELECT id FROM registrations WHERE user_id = ? AND event_id = ?",
+            (g.user["id"], event_id),
+        ).fetchone()
+        is_registered = existing is not None
+
+    return render_template(
+        "events/detail.html",
+        event=event,
+        registered_count=registered_count,
+        is_registered=is_registered,
+        today=date.today().isoformat(),
+    )
+
+
 @bp.route("/events/<int:event_id>/register", methods=("POST",))
 @login_required
 def register_for_event(event_id):

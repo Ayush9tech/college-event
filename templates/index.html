@@ -124,7 +124,7 @@
                                 </div>
                             </div>
                             <div class="event-tile-footer">
-                                <a class="btn btn-primary btn-small" href="{{ url_for('events.list_events') }}">View &amp; Register</a>
+                                <a class="btn btn-primary btn-small" href="{{ url_for('events.event_detail', event_id=event['id']) }}">View &amp; Register</a>
                                 {% if seats_left <= 0 %}
                                     <span class="badge badge-red">Full</span>
                                 {% elif today > event['deadline'] %}

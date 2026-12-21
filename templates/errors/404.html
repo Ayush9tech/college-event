@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<div class="empty-state error-state">
+    <img src="{{ url_for('static', filename='images/empty-events.png') }}" alt="Page not found illustration" width="2048" height="2048" loading="lazy">
+    <span class="badge badge-indigo">Error 404</span>
+    <h1>Page not found</h1>
+    <p>The page or event you are looking for does not exist or may have been removed.</p>
+    <div class="actions">
+        <a class="btn btn-primary btn-small" href="{{ url_for('home') }}">Back to Home</a>
+        <a class="btn btn-secondary btn-small" href="{{ url_for('events.list_events') }}">Browse Events</a>
+    </div>
+</div>
+{% endblock %}
