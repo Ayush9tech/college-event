@@ -71,8 +71,8 @@
                     <img
                         src="{{ url_for('static', filename='images/' + img_file) }}"
                         alt="{{ event['title'] }}"
-                        width="2304"
-                        height="1728"
+                        width="800"
+                        height="600"
                         loading="lazy"
                     >
                     <span class="event-tile-tag">{{ cat_name }}</span>
@@ -134,14 +134,14 @@
 
     <!-- Empty state shown by JS when search/filter matches 0 cards -->
     <div id="events-empty-filter" class="empty-state" hidden>
-        <img src="{{ url_for('static', filename='images/empty-events.png') }}" alt="No matching events" width="2048" height="2048" loading="lazy">
+        <img src="{{ url_for('static', filename='images/empty-events.webp') }}" alt="No matching events" width="700" height="700" loading="lazy">
         <h3>No events match your filters</h3>
         <p>Try clearing your search keyword or picking a different category.</p>
         <button type="button" id="event-empty-reset" class="btn btn-secondary btn-small">Show all events</button>
     </div>
 {% else %}
     <div class="empty-state">
-        <img src="{{ url_for('static', filename='images/empty-events.png') }}" alt="No upcoming events" width="2048" height="2048" loading="lazy">
+        <img src="{{ url_for('static', filename='images/empty-events.webp') }}" alt="No upcoming events" width="700" height="700" loading="lazy">
         <h3>No upcoming events right now</h3>
         <p>Check back soon for new workshops, hackathons, and campus sessions.</p>
         <a class="btn btn-secondary btn-small" href="{{ url_for('home') }}">Back to Home</a>

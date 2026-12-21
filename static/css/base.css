@@ -133,7 +133,7 @@ textarea {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: url("../images/pattern.png");
+    background-image: url("../images/pattern.webp");
     background-size: 520px;
     background-repeat: repeat;
     opacity: var(--pattern-opacity);
@@ -144,6 +144,19 @@ textarea {
 .section-pattern > * {
     position: relative;
     z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 @media (min-width: 768px) {

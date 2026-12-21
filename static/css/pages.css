@@ -1206,3 +1206,34 @@ input.is-invalid {
     border-style: solid;
     box-shadow: var(--shadow-sm);
 }
+
+/* --- Small-screen (360px) responsive polish --- */
+@media (max-width: 520px) {
+    .success-banner {
+        flex-direction: column;
+        text-align: center;
+        align-items: center;
+    }
+
+    .success-banner .toast-close {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+    }
+
+    .detail-meta-list div,
+    .verify-details div {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .detail-meta-list dd,
+    .verify-details dd {
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .filter-date {
+        flex: 1 1 100%;
+    }
+}
