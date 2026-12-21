@@ -771,25 +771,29 @@
 /* --- Footer --- */
 .site-footer {
     margin-top: auto;
+    position: relative;
+    z-index: 1;
     background: var(--footer-bg);
     color: var(--footer-text);
 }
 
 .footer-strip-wrap {
-    background: #FFFFFF;
+    background: #FBFDFE;
     border-top: 1px solid var(--border);
     overflow: hidden;
+    line-height: 0;
 }
 
 [data-theme="dark"] .footer-strip-wrap {
-    background: #E2E8F0;
+    background: linear-gradient(180deg, #E8EEF7 0%, #FFFFFF 100%);
+    border-top: 1px solid var(--border);
 }
 
 .footer-strip {
     width: 100%;
-    max-height: 150px;
-    object-fit: cover;
-    object-position: center bottom;
+    max-width: 1440px;
+    height: auto;
+    display: block;
     margin: 0 auto;
 }
 

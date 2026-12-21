@@ -1,13 +1,90 @@
 {% extends "base.html" %}
 {% from "_macros.html" import category_image, category_label %}
 
-{% block title %}Home{% endblock %}
+{% block title %}ADHIGAM &mdash; Home{% endblock %}
+{% block body_class %}adhigam-page{% endblock %}
 {% block main_class %}{% endblock %}
 
+{% block head_extra %}
+    <!-- Noto Sans Devanagari for "अधिगम" -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/adhigam.css', v='10') }}">
+{% endblock %}
+
 {% block content %}
-<!-- Hero Banner (text sits on calm left side; swaps image automatically in dark mode) -->
-<section class="hero" aria-label="Welcome banner">
+<!-- Chapter 0: Full-screen thread-draw intro loader (hidden by default for no-JS safety) -->
+<div id="adhigam-loader" class="adhigam-loader" role="dialog" aria-modal="true" aria-label="ADHIGAM intro animation" hidden>
+    <div class="loader-curtain loader-curtain-left" aria-hidden="true"></div>
+    <div class="loader-curtain loader-curtain-right" aria-hidden="true"></div>
+
+    <div class="loader-center">
+        <svg class="loader-word-svg" viewBox="0 0 920 150" role="img" aria-label="ADHIGAM">
+            <defs>
+                <linearGradient id="loader-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#F59E0B"/>
+                    <stop offset="52%" stop-color="#4F46E5"/>
+                    <stop offset="100%" stop-color="#14B8A6"/>
+                </linearGradient>
+            </defs>
+            <!-- Single leading golden thread line drawn underneath the letters -->
+            <path
+                id="loader-thread-line"
+                class="loader-thread-line"
+                d="M 40 122 Q 260 138, 460 118 T 880 122"
+            />
+            <!-- Real SVG text traced by stroke-dashoffset then filled with gradient -->
+            <text
+                id="loader-word-stroke"
+                class="loader-word-stroke"
+                x="460"
+                y="98"
+                text-anchor="middle"
+            >ADHIGAM</text>
+            <text
+                id="loader-word-fill"
+                class="loader-word-fill"
+                x="460"
+                y="98"
+                text-anchor="middle"
+            >ADHIGAM</text>
+        </svg>
+        <p id="loader-devanagari" class="loader-devanagari" lang="hi">अधिगम</p>
+        <p class="loader-hint">Click anywhere or press Esc to skip</p>
+    </div>
+
+    <button type="button" id="loader-skip" class="loader-skip" aria-label="Skip intro animation">Skip Intro &rarr;</button>
+</div>
+
+<!-- Right-edge vertical spool / thread scroll progress indicator -->
+<div class="spool-progress" aria-hidden="true">
+    <span class="spool-cap"></span>
+    <div class="spool-track">
+        <div id="spool-fill" class="spool-fill"></div>
+    </div>
+    <span class="spool-cap"></span>
+    <span id="spool-percent" class="spool-percent">0%</span>
+</div>
+
+<div id="adhigam-story" class="adhigam-story">
+    <!-- Continuous golden thread SVG drawn by GSAP ScrollTrigger -->
+    <div class="golden-thread-layer" aria-hidden="true">
+        <svg id="golden-thread-svg" class="golden-thread-svg" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="adhigam-thread-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#F59E0B"/>
+                    <stop offset="50%" stop-color="#4F46E5"/>
+                    <stop offset="100%" stop-color="#14B8A6"/>
+                </linearGradient>
+            </defs>
+            <path id="golden-thread-track" class="golden-thread-track" d=""/>
+            <path id="golden-thread-path" class="golden-thread-path" d=""/>
+        </svg>
+    </div>
+
+<!-- Chapter 1: Hero Banner with scatter-to-threads ADHIGAM headline -->
+<section id="chapter-hero" class="hero adhigam-hero" aria-label="Welcome banner">
     <img
+        id="hero-bg-img"
         class="hero-bg"
         src="{{ url_for('static', filename='images/hero.webp') }}"
         data-theme-src-light="{{ url_for('static', filename='images/hero.webp') }}"
@@ -15,67 +92,156 @@
         alt="Students celebrating on a tech-fest stage with woven threads, circuit traces, and a textile mill skyline"
         width="1600"
         height="900"
+        fetchpriority="high"
     >
     <div class="hero-scrim" aria-hidden="true"></div>
+
+    <!-- Floating ticket/confetti icons with subtle mouse parallax (desktop) -->
+    <div class="hero-floaters" aria-hidden="true">
+        <span class="floater floater-ticket" data-depth="22">
+            <svg viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M4 6a2 2 0 0 1 2-2h36a2 2 0 0 1 2 2v5a4 4 0 0 0 0 8v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5a4 4 0 0 0 0-8V6z"/>
+                <path d="M16 4v22" stroke-dasharray="3 3"/>
+            </svg>
+        </span>
+        <span class="floater floater-diamond" data-depth="34"></span>
+        <span class="floater floater-dot-teal" data-depth="18"></span>
+        <span class="floater floater-ring" data-depth="28"></span>
+        <span class="floater floater-dot-saffron" data-depth="40"></span>
+    </div>
+
     <div class="container hero-inner">
         <div class="hero-content">
-            <span class="hero-eyebrow">{{ config.COLLEGE_NAME }} &bull; Dept. of CSE</span>
-            <h1>College Event Registration &amp; Certificates</h1>
+            <h1 class="adhigam-word" aria-label="ADHIGAM">
+                {% for ch in "ADHIGAM" %}<span class="adhigam-letter" aria-hidden="true">{{ ch }}</span>{% endfor %}
+            </h1>
+            <p class="hero-devanagari" lang="hi">अधिगम <span class="hero-deva-meaning">&mdash; UPTTI Kanpur</span></p>
             <p class="hero-subtitle">
                 Discover campus workshops, hackathons, and cultural fests. Register in one click,
                 track attendance, and download QR-verified digital certificates.
             </p>
             <div class="hero-actions">
-                <a class="btn btn-primary" href="{{ url_for('events.list_events') }}">Browse Upcoming Events</a>
+                <a class="btn btn-primary magnetic" href="{{ url_for('events.list_events') }}">Browse Upcoming Events</a>
                 {% if g.user %}
                     {% if g.user['role'] == 'admin' %}
-                        <a class="btn btn-secondary" href="{{ url_for('admin.list_events') }}">Open Admin Dashboard</a>
+                        <a class="btn btn-secondary magnetic" href="{{ url_for('admin.list_events') }}">Open Admin Dashboard</a>
                     {% else %}
-                        <a class="btn btn-secondary" href="{{ url_for('events.my_events') }}">My Events</a>
+                        <a class="btn btn-secondary magnetic" href="{{ url_for('events.my_events') }}">My Events</a>
                     {% endif %}
                 {% else %}
-                    <a class="btn btn-secondary" href="{{ url_for('certificates.verify') }}">Verify Certificate</a>
+                    <a class="btn btn-secondary magnetic" href="{{ url_for('certificates.verify') }}">Verify Certificate</a>
                 {% endif %}
             </div>
         </div>
     </div>
+
+    <!-- Decorative dissolving threads flowing from hero down into the next chapter -->
+    <svg id="hero-scatter-threads" class="hero-scatter-threads" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+        <path class="scatter-strand strand-1" d="M 100 0 C 120 70, 320 90, 600 180"/>
+        <path class="scatter-strand strand-2" d="M 190 0 C 210 90, 420 110, 600 180"/>
+        <path class="scatter-strand strand-3" d="M 290 0 C 310 60, 480 120, 600 180"/>
+        <path class="scatter-strand strand-4" d="M 410 0 C 440 100, 520 130, 600 180"/>
+    </svg>
 </section>
 
-<!-- Browse by Category -->
-<section class="section">
-    <div class="container">
-        <div class="section-header">
-            <div>
-                <h2>Browse by category</h2>
-                <p class="text-muted">Explore technical, creative, and campus-life events.</p>
-            </div>
-            <a class="btn btn-outline btn-small" href="{{ url_for('events.list_events') }}">View all events</a>
+<!-- Chapter 2: LEARN (pinned kinetic text + loom-to-circuit SVG morph) -->
+<section id="chapter-learn" class="learn-chapter" aria-label="Learn chapter">
+    <!-- Loom grid SVG (warp + weft woven threads) -->
+    <svg id="loom-svg" class="learn-bg-svg loom-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <!-- Vertical warp threads -->
+        {% for x in [120, 240, 360, 480, 600, 720, 840, 960, 1080] %}
+            <line class="loom-line loom-warp" x1="{{ x }}" y1="0" x2="{{ x }}" y2="700"/>
+        {% endfor %}
+        <!-- Horizontal weft threads -->
+        {% for y in [100, 200, 300, 400, 500, 600] %}
+            <line class="loom-line loom-weft" x1="0" y1="{{ y }}" x2="1200" y2="{{ y }}"/>
+        {% endfor %}
+    </svg>
+
+    <!-- Glowing circuit trace SVG that emerges as the loom transforms -->
+    <svg id="circuit-svg" class="learn-bg-svg circuit-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path class="circuit-trace" d="M 0 160 H 220 L 280 220 H 520 L 580 160 H 860 L 920 220 H 1200"/>
+        <path class="circuit-trace" d="M 0 360 H 300 L 360 300 H 640 L 700 360 H 980 L 1040 300 H 1200"/>
+        <path class="circuit-trace" d="M 0 540 H 180 L 240 480 H 560 L 620 540 H 900 L 960 480 H 1200"/>
+        <path class="circuit-trace circuit-trace-alt" d="M 280 220 V 420 L 360 500"/>
+        <path class="circuit-trace circuit-trace-alt" d="M 700 360 V 180 L 760 120"/>
+        <path class="circuit-trace circuit-trace-alt" d="M 920 220 V 480"/>
+        <!-- Pulsing circuit nodes -->
+        <circle class="circuit-node" cx="280" cy="220" r="6"/>
+        <circle class="circuit-node" cx="580" cy="160" r="6"/>
+        <circle class="circuit-node" cx="920" cy="220" r="7"/>
+        <circle class="circuit-node" cx="360" cy="300" r="6"/>
+        <circle class="circuit-node" cx="700" cy="360" r="7"/>
+        <circle class="circuit-node" cx="240" cy="480" r="6"/>
+        <circle class="circuit-node" cx="620" cy="540" r="6"/>
+        <circle class="circuit-node" cx="960" cy="480" r="6"/>
+    </svg>
+
+    <div class="container learn-inner">
+        <p class="chapter-tag">01 / Learn</p>
+        <h2 class="learn-kinetic" aria-label="Seekho. Banao. Jeeto.">
+            <span class="learn-word word-saffron">Seekho.</span>
+            <span class="learn-word word-indigo">Banao.</span>
+            <span class="learn-word word-teal">Jeeto.</span>
+        </h2>
+        <p class="learn-meaning">
+            <span class="learn-deva" lang="hi">अधिगम</span> = Learning &mdash; where woven heritage meets modern code at {{ config.COLLEGE_NAME }}.
+        </p>
+        <div class="learn-phase-indicator" aria-hidden="true">
+            <span id="learn-phase-loom" class="phase-pill is-active">Loom</span>
+            <span class="phase-arrow">&rarr;</span>
+            <span id="learn-phase-circuit" class="phase-pill">Circuit</span>
         </div>
+    </div>
+</section>
 
-        {% set categories = [
-            ('Hackathon', 'cat-hackathon.webp', 'hack'),
-            ('Coding', 'cat-coding.webp', 'python'),
-            ('Web Design', 'cat-webdesign.webp', 'web'),
-            ('AI & ML', 'cat-ai.webp', 'ai'),
-            ('IoT & Robotics', 'cat-iot.webp', 'iot'),
-            ('Cultural', 'cat-cultural.webp', 'cultural'),
-            ('Sports', 'cat-sports.webp', 'sport'),
-            ('Fashion & Textile', 'cat-fashion.webp', 'fashion'),
-            ('Lecture', 'cat-lecture.webp', 'session'),
-            ('Quiz', 'cat-quiz.webp', 'quiz')
-        ] %}
+<!-- Chapter 3: EVENTS (Pinned horizontal scroll on desktop, swipe carousel on mobile) -->
+<section id="chapter-events" class="events-chapter" aria-label="Event categories">
+    <div class="events-chapter-top container">
+        <div>
+            <p class="chapter-tag">02 / Events</p>
+            <h2>Explore 10 campus arenas</h2>
+        </div>
+        <div class="events-chapter-right">
+            <div class="events-scroll-bar" aria-hidden="true">
+                <div id="events-scroll-fill" class="events-scroll-fill"></div>
+            </div>
+            <a class="btn btn-outline btn-small events-all-btn" href="{{ url_for('events.list_events') }}">View all events &rarr;</a>
+        </div>
+    </div>
 
-        <div class="category-grid">
-            {% for label, img_name, query in categories %}
-                <a class="category-card" href="{{ url_for('events.list_events', q=query) }}">
-                    <img
-                        src="{{ url_for('static', filename='images/' + img_name) }}"
-                        alt="{{ label }} events"
-                        width="800"
-                        height="600"
-                        loading="lazy"
-                    >
-                    <span>{{ label }}</span>
+    {% set categories = [
+        ('01', 'Hackathon', 'cat-hackathon.webp', 'hack', '24-hour builds & campus solutions'),
+        ('02', 'Coding', 'cat-coding.webp', 'python', 'DSA, Python & problem solving'),
+        ('03', 'Web Design', 'cat-webdesign.webp', 'web', 'UI, frontend & creative layouts'),
+        ('04', 'AI & ML', 'cat-ai.webp', 'ai', 'Models, data & smart apps'),
+        ('05', 'IoT & Robotics', 'cat-iot.webp', 'iot', 'Sensors, circuits & rovers'),
+        ('06', 'Cultural', 'cat-cultural.webp', 'cultural', 'Music, dance & stage arts'),
+        ('07', 'Sports', 'cat-sports.webp', 'sport', 'Tournaments & campus athletics'),
+        ('08', 'Fashion & Textile', 'cat-fashion.webp', 'fashion', 'Weaves, drapes & smart fabric'),
+        ('09', 'Lecture', 'cat-lecture.webp', 'session', 'Expert talks & workshops'),
+        ('10', 'Quiz', 'cat-quiz.webp', 'quiz', 'Trivia, logic & campus battles')
+    ] %}
+
+    <div id="events-track-viewport" class="events-track-viewport">
+        <div id="events-track" class="events-track">
+            {% for idx, label, img_name, query, blurb in categories %}
+                <a class="arena-card" href="{{ url_for('events.list_events', q=query) }}" data-tilt-card>
+                    <span class="arena-index" aria-hidden="true">{{ idx }}</span>
+                    <div class="arena-media">
+                        <img
+                            src="{{ url_for('static', filename='images/' + img_name, v='10') }}"
+                            alt="{{ label }} events"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                        >
+                    </div>
+                    <div class="arena-body">
+                        <h3>{{ label }}</h3>
+                        <p>{{ blurb }}</p>
+                        <span class="arena-thread-line" aria-hidden="true"></span>
+                    </div>
                 </a>
             {% endfor %}
         </div>
@@ -102,7 +268,7 @@
                     <article class="event-tile">
                         <div class="event-tile-media">
                             <img
-                                src="{{ url_for('static', filename='images/' + img_file) }}"
+                                src="{{ url_for('static', filename='images/' + img_file, v='10') }}"
                                 alt="{{ event['title'] }}"
                                 width="800"
                                 height="600"
@@ -137,7 +303,7 @@
             </div>
         {% else %}
             <div class="empty-state">
-                <img src="{{ url_for('static', filename='images/empty-events.webp') }}" alt="No upcoming events" width="700" height="700" loading="lazy">
+                <img src="{{ url_for('static', filename='images/empty-events.webp', v='10') }}" alt="No upcoming events" width="700" height="700" loading="lazy">
                 <h3>No upcoming events right now</h3>
                 <p>Check back soon for new workshops, hackathons, and campus sessions.</p>
                 <a class="btn btn-secondary btn-small" href="{{ url_for('certificates.verify') }}">Verify a certificate</a>
@@ -146,53 +312,275 @@
     </div>
 </section>
 
-<!-- How It Works (with subtle woven-circuit background pattern) -->
-<section class="section section-pattern">
-    <div class="container">
-        <div class="section-header centered">
-            <div>
-                <h2>How it works</h2>
-                <p class="text-muted">Three simple steps from discovery to a verified certificate.</p>
+<!-- Chapter 4: REGISTER (SVG ticket drop, fold, tear-off stub + confetti + success illustration) -->
+<section id="chapter-register" class="register-chapter section-pattern" aria-label="Registration experience">
+    <div class="container register-grid">
+        <div class="register-copy">
+            <p class="chapter-tag">03 / Register</p>
+            <h2>Register in one click. No duplicates. No chaos.</h2>
+            <p class="text-muted">
+                Every student gets a single verified seat per event. Deadlines and seat limits are
+                enforced automatically before your pass is issued.
+            </p>
+            <ul class="register-perks">
+                <li>One-click registration from any event card</li>
+                <li>Live seat limit &amp; deadline checks</li>
+                <li>Instant confirmation in My Events</li>
+            </ul>
+            <div class="hero-actions">
+                {% if g.user %}
+                    <a class="btn btn-primary magnetic" href="{{ url_for('events.list_events') }}">Pick an Event</a>
+                {% else %}
+                    <a class="btn btn-primary magnetic" href="{{ url_for('auth.register') }}">Create Student Account</a>
+                    <a class="btn btn-secondary magnetic" href="{{ url_for('events.list_events') }}">Browse Events</a>
+                {% endif %}
             </div>
         </div>
 
-        <div class="steps-grid">
-            <div class="step-card">
-                <span class="step-number">1</span>
-                <h3>Register</h3>
-                <p class="text-muted">Sign up with your roll number, pick an event, and lock in your seat before the deadline.</p>
+        <div class="register-stage" aria-hidden="true">
+            <!-- Animated ticket with tear-off stub -->
+            <div id="ticket-assembly" class="ticket-assembly">
+                <svg class="ticket-svg" viewBox="0 0 460 200" role="presentation">
+                    <defs>
+                        <linearGradient id="ticket-main-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#0F1B4C"/>
+                            <stop offset="100%" stop-color="#4F46E5"/>
+                        </linearGradient>
+                        <linearGradient id="ticket-stub-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#F59E0B"/>
+                            <stop offset="100%" stop-color="#14B8A6"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Main ticket body -->
+                    <g id="ticket-body" class="ticket-body">
+                        <path d="M 14 20 H 320 V 78 A 14 14 0 0 0 320 122 V 180 H 14 A 14 14 0 0 1 0 166 V 34 A 14 14 0 0 1 14 20 Z" fill="url(#ticket-main-grad)" stroke="#F59E0B" stroke-width="2"/>
+                        <text x="30" y="64" fill="#F59E0B" font-family="Poppins, sans-serif" font-size="13" font-weight="700" letter-spacing="2">UPTTI KANPUR</text>
+                        <text x="30" y="102" fill="#FFFFFF" font-family="Poppins, sans-serif" font-size="28" font-weight="800">ADHIGAM PASS</text>
+                        <text x="30" y="132" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="13">Verified single-seat registration</text>
+                        <line x1="30" y1="150" x2="290" y2="150" stroke="rgba(255,255,255,0.22)" stroke-dasharray="4 4"/>
+                        <text x="30" y="168" fill="#5EEAD4" font-family="Inter, sans-serif" font-size="11" font-weight="600">SEAT RESERVED &bull; NO DUPLICATES</text>
+                    </g>
+
+                    <!-- Tear-off perforation line -->
+                    <line id="ticket-perf" x1="322" y1="24" x2="322" y2="176" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="6 6" opacity="0.8"/>
+
+                    <!-- Detachable stub -->
+                    <g id="ticket-stub" class="ticket-stub">
+                        <path d="M 324 20 H 442 A 14 14 0 0 1 456 34 V 166 A 14 14 0 0 1 442 180 H 324 V 122 A 14 14 0 0 0 324 78 Z" fill="url(#ticket-stub-grad)"/>
+                        <text x="390" y="88" text-anchor="middle" fill="#0F1B4C" font-family="Poppins, sans-serif" font-size="13" font-weight="800">ADMIT</text>
+                        <text x="390" y="114" text-anchor="middle" fill="#0F1B4C" font-family="Poppins, sans-serif" font-size="24" font-weight="800">01</text>
+                        <circle cx="390" cy="146" r="14" fill="#0F1B4C"/>
+                        <path d="M 383 146 l 5 5 9 -10" fill="none" stroke="#14B8A6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                </svg>
+
+                <!-- Small burst confetti dots around the tear seam -->
+                <div id="ticket-confetti" class="ticket-confetti">
+                    <span class="conf conf-1"></span>
+                    <span class="conf conf-2"></span>
+                    <span class="conf conf-3"></span>
+                    <span class="conf conf-4"></span>
+                    <span class="conf conf-5"></span>
+                    <span class="conf conf-6"></span>
+                    <span class="conf conf-7"></span>
+                    <span class="conf conf-8"></span>
+                </div>
             </div>
-            <div class="step-card">
-                <span class="step-number">2</span>
-                <h3>Attend</h3>
-                <p class="text-muted">Participate at the campus venue. Event coordinators mark your attendance directly in the portal.</p>
-            </div>
-            <div class="step-card">
-                <span class="step-number">3</span>
-                <h3>Get Certificate</h3>
-                <p class="text-muted">Download your official UPTTI Kanpur PDF certificate complete with a unique ID and QR code.</p>
+
+            <div id="ticket-success-card" class="ticket-success-card">
+                <img
+                    src="{{ url_for('static', filename='images/success.webp') }}"
+                    alt="Verified event pass confirmation"
+                    width="600"
+                    height="600"
+                    loading="lazy"
+                >
+                <div>
+                    <strong>Confirmed!</strong>
+                    <span>Checkmark &amp; seat locked in My Events.</span>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Live Stats Strip -->
+<!-- Chapter 5: STAGE (Rotating spotlight beams + count-up live DB stats) -->
 {% if stats is defined %}
-<section class="stats-strip" aria-label="Portal statistics">
-    <div class="container stats-grid">
-        <div class="stat-item">
-            <span class="stat-value">{{ stats.events }}</span>
-            <span class="stat-label">Total Events</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-value">{{ stats.students }}</span>
-            <span class="stat-label">Registered Students</span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-value">{{ stats.certificates }}</span>
-            <span class="stat-label">Certificates Issued</span>
+<section id="chapter-stage" class="stage-chapter" aria-label="Portal statistics">
+    <div class="stage-spotlights" aria-hidden="true">
+        <div id="spotlight-left" class="spotlight spotlight-left"></div>
+        <div id="spotlight-center" class="spotlight spotlight-center"></div>
+        <div id="spotlight-right" class="spotlight spotlight-right"></div>
+    </div>
+
+    <div class="container stage-inner">
+        <p class="chapter-tag">04 / Stage</p>
+        <h2>Every event, live on stage</h2>
+        <p class="stage-subtitle">Real-time totals from the {{ config.COLLEGE_NAME }} portal database.</p>
+
+        <div class="stage-stats-grid">
+            <div class="stage-stat-card">
+                <span class="stage-stat-value" data-count-up="{{ stats.events }}">{{ stats.events }}</span>
+                <span class="stage-stat-label">Total Events</span>
+            </div>
+            <div class="stage-stat-card">
+                <span class="stage-stat-value" data-count-up="{{ stats.students }}">{{ stats.students }}</span>
+                <span class="stage-stat-label">Registered Students</span>
+            </div>
+            <div class="stage-stat-card">
+                <span class="stage-stat-value" data-count-up="{{ stats.certificates }}">{{ stats.certificates }}</span>
+                <span class="stage-stat-label">Certificates Issued</span>
+            </div>
         </div>
     </div>
 </section>
 {% endif %}
+
+<!-- Chapter 6: CERTIFICATE (Thread-stitched border, typing demo name, seal stamp + shake, QR scan -> Verified) -->
+<section id="chapter-certificate" class="cert-chapter section-pattern" aria-label="Certificate showcase">
+    <div class="container cert-showcase-grid">
+        <div class="cert-copy">
+            <p class="chapter-tag">05 / Certificate</p>
+            <h2>Woven digitally. Verified instantly.</h2>
+            <p class="text-muted">
+                Every attended student receives a landscape PDF certificate featuring their name,
+                event details, the {{ config.COLLEGE_NAME }} seal, a unique ID, and a scannable QR code.
+            </p>
+            <div class="cert-verify-chip" id="cert-verified-badge" role="status">
+                <span class="cert-chip-dot" aria-hidden="true"></span>
+                <span id="cert-verified-text">Ready to verify</span>
+            </div>
+            <div class="hero-actions">
+                <a class="btn btn-primary magnetic" href="{{ url_for('certificates.verify') }}">Verify a certificate</a>
+            </div>
+        </div>
+
+        <div id="cert-frame-wrap" class="cert-frame-wrap">
+            <!-- Golden thread stitching border SVG -->
+            <svg class="cert-stitch-svg" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
+                <rect
+                    id="cert-stitch-rect"
+                    class="cert-stitch-rect"
+                    x="3"
+                    y="3"
+                    width="594"
+                    height="394"
+                    rx="10"
+                />
+            </svg>
+
+            <div class="cert-preview-card">
+                <img
+                    class="cert-bg-img"
+                    src="{{ url_for('static', filename='images/cert-template.webp') }}"
+                    alt="Sample UPTTI Kanpur certificate template preview"
+                    width="1200"
+                    height="800"
+                    loading="lazy"
+                >
+
+                <!-- Overlaid demo certificate text (strictly sample placeholder data) -->
+                <div class="cert-overlay" aria-hidden="true">
+                    <span class="cert-ov-college">{{ config.COLLEGE_NAME|upper }}</span>
+                    <span class="cert-ov-title">Certificate of Participation</span>
+                    <span class="cert-ov-sub">This is to certify that</span>
+                    <span class="cert-ov-name" id="cert-demo-name" data-full-name="Sample Student">Sample Student</span>
+                    <span class="cert-ov-event">has participated in <strong>Python Bootcamp</strong></span>
+
+                    <!-- Seal stamped over the bottom-center circle -->
+                    <img
+                        id="cert-ov-seal"
+                        class="cert-ov-seal"
+                        src="{{ url_for('static', filename='images/cert-seal-alpha.webp') }}"
+                        alt=""
+                        width="260"
+                        height="312"
+                        loading="lazy"
+                    >
+
+                    <!-- Mini QR box with scanning laser line -->
+                    <div id="cert-ov-qr" class="cert-ov-qr">
+                        <svg viewBox="0 0 36 36" fill="#0F1B4C" aria-hidden="true">
+                            <rect x="2" y="2" width="10" height="10" fill="none" stroke="#0F1B4C" stroke-width="2.5"/>
+                            <rect x="5" y="5" width="4" height="4"/>
+                            <rect x="24" y="2" width="10" height="10" fill="none" stroke="#0F1B4C" stroke-width="2.5"/>
+                            <rect x="27" y="5" width="4" height="4"/>
+                            <rect x="2" y="24" width="10" height="10" fill="none" stroke="#0F1B4C" stroke-width="2.5"/>
+                            <rect x="5" y="27" width="4" height="4"/>
+                            <rect x="16" y="4" width="3" height="3"/>
+                            <rect x="16" y="12" width="3" height="6"/>
+                            <rect x="12" y="18" width="6" height="3"/>
+                            <rect x="22" y="16" width="4" height="4"/>
+                            <rect x="28" y="20" width="4" height="4"/>
+                            <rect x="20" y="26" width="4" height="4"/>
+                            <rect x="26" y="28" width="6" height="4"/>
+                            <rect x="16" y="30" width="3" height="4"/>
+                        </svg>
+                        <span id="cert-qr-scanline" class="cert-qr-scanline"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Chapter 7: FINALE (Giant marquee, magnetic CTA, thread spool ending) -->
+<section id="chapter-finale" class="finale-chapter" aria-label="Finale">
+    <div class="marquee-wrap" aria-hidden="true">
+        <div id="finale-marquee" class="marquee-track">
+            <span>LEARN &bull; CODE &bull; CREATE &bull; CELEBRATE &bull; ADHIGAM &bull;</span>
+            <span>LEARN &bull; CODE &bull; CREATE &bull; CELEBRATE &bull; ADHIGAM &bull;</span>
+            <span>LEARN &bull; CODE &bull; CREATE &bull; CELEBRATE &bull; ADHIGAM &bull;</span>
+        </div>
+    </div>
+
+    <div class="container finale-inner">
+        <p class="chapter-tag">06 / Finale</p>
+        <h2>Ready to weave your next campus milestone?</h2>
+        <a class="btn btn-primary btn-lg magnetic" href="{{ url_for('events.list_events') }}">Enter ADHIGAM &rarr;</a>
+
+        <!-- Golden thread winds into this rotating spool at the footer -->
+        <div class="footer-spool-wrap" aria-hidden="true">
+            <svg id="footer-spool-svg" class="footer-spool-svg" viewBox="0 0 120 120">
+                <defs>
+                    <linearGradient id="spool-coil-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#F59E0B"/>
+                        <stop offset="50%" stop-color="#4F46E5"/>
+                        <stop offset="100%" stop-color="#14B8A6"/>
+                    </linearGradient>
+                </defs>
+                <!-- Incoming thread end -->
+                <path d="M 60 0 Q 70 16, 60 28" fill="none" stroke="url(#spool-coil-grad)" stroke-width="3" stroke-linecap="round"/>
+                <!-- Rotating bobbin -->
+                <g id="spool-bobbin">
+                    <circle cx="60" cy="70" r="36" fill="#0F1B4C" stroke="#F59E0B" stroke-width="3"/>
+                    <circle cx="60" cy="70" r="28" fill="none" stroke="url(#spool-coil-grad)" stroke-width="6" stroke-dasharray="14 6"/>
+                    <circle cx="60" cy="70" r="18" fill="none" stroke="#14B8A6" stroke-width="3" stroke-dasharray="10 5"/>
+                    <circle cx="60" cy="70" r="8" fill="#F59E0B"/>
+                </g>
+            </svg>
+            <span class="footer-spool-caption">Thread wound &bull; {{ config.COLLEGE_NAME }}</span>
+        </div>
+    </div>
+</section>
+</div>
+
+<!-- Desktop-only custom saffron dot + glowing thread cursor trail -->
+<canvas id="thread-cursor-canvas" class="thread-cursor-canvas" aria-hidden="true"></canvas>
+<div id="thread-cursor-dot" class="thread-cursor-dot" aria-hidden="true"></div>
+
+<!-- Easter egg hidden banner ("adhigam" or Konami code) -->
+<div id="loose-thread-toast" class="loose-thread-toast" role="status" aria-live="polite" hidden>
+    <strong>You found the loose thread!</strong>
+    <span>Thanks for exploring ADHIGAM &mdash; {{ config.COLLEGE_NAME }}.</span>
+</div>
+<canvas id="easter-confetti-canvas" class="easter-confetti-canvas" aria-hidden="true"></canvas>{% endblock %}
+
+{% block scripts %}
+    <!-- Pinned CDN versions: GSAP, ScrollTrigger, Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/adhigam.js', v='10') }}" defer></script>
 {% endblock %}

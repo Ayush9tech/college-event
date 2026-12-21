@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>{% block title %}Event Portal{% endblock %} - {{ config.COLLEGE_NAME }}</title>
 
     <!-- Favicons generated from logo.png -->
@@ -25,12 +26,13 @@
     </script>
 
     <!-- Design system stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css', v='10') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css', v='10') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css', v='10') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css', v='10') }}">
+    {% block head_extra %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <header class="navbar">
@@ -113,7 +115,7 @@
 
     <footer class="site-footer">
         <div class="footer-strip-wrap">
-            <img class="footer-strip" src="{{ url_for('static', filename='images/footer.webp') }}" alt="Illustrated skyline of Kanpur with textile mill chimneys, river bridge, and modern campus" width="1600" height="685" loading="lazy">
+            <img class="footer-strip" src="{{ url_for('static', filename='images/footer.webp', v='9') }}" alt="Illustrated skyline of Kanpur with textile mill chimneys, river bridge, and modern campus" width="1600" height="447" loading="lazy">
         </div>
         <div class="container footer-body">
             <div class="footer-grid">
@@ -170,8 +172,8 @@
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='js/ui.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='9') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/ui.js', v='9') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

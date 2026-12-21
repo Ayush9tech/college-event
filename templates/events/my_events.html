@@ -139,7 +139,7 @@
 
     <!-- Empty state for Attended tab (uses empty-certificates.png) -->
     <div id="tab-empty-attended" class="empty-state" hidden>
-        <img src="{{ url_for('static', filename='images/empty-certificates.webp') }}" alt="No certificates earned yet" width="700" height="700" loading="lazy">
+        <img src="{{ url_for('static', filename='images/empty-certificates.webp', v='10') }}" alt="No certificates earned yet" width="700" height="700" loading="lazy">
         <h3>No attended events yet</h3>
         <p>Once an organizer marks you present at an event, it will show up here with your certificate.</p>
         <a class="btn btn-secondary btn-small" href="{{ url_for('events.list_events') }}">Find an Event</a>

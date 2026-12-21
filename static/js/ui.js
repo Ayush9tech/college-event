@@ -1,5 +1,13 @@
 // Shared UI helpers: mobile nav, dismissible toasts, confirm modal, button loading, password toggle
 (function () {
+    // Clear any stuck loading buttons when navigating back via bfcache
+    window.addEventListener("pageshow", function () {
+        document.querySelectorAll(".btn.is-loading").forEach(function (btn) {
+            btn.classList.remove("is-loading");
+            btn.removeAttribute("aria-busy");
+        });
+    });
+
     document.addEventListener("DOMContentLoaded", function () {
         // 1. Mobile navigation menu toggle
         var menuBtn = document.getElementById("menu-toggle");

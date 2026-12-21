@@ -1,0 +1,1433 @@
+/* ADHIGAM scroll-driven story styles (loaded only on the landing page) */
+
+.adhigam-page {
+    --ad-navy: #0B1233;
+    --ad-navy-deep: #070C24;
+    --ad-surface: #121A45;
+    --ad-indigo: #4F46E5;
+    --ad-teal: #14B8A6;
+    --ad-saffron: #F59E0B;
+    --ad-text: #F8FAFC;
+    --ad-muted: #A5B4D4;
+    --font-devanagari: "Noto Sans Devanagari", "Poppins", sans-serif;
+    overflow-x: clip;
+}
+
+/* Main scroll container holds the continuous golden thread behind chapters */
+.adhigam-story {
+    position: relative;
+}
+
+/* Continuous Golden Thread SVG running top-to-bottom of the landing page */
+.golden-thread-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    overflow: visible;
+}
+
+.golden-thread-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+.golden-thread-track {
+    fill: none;
+    stroke: rgba(245, 158, 11, 0.14);
+    stroke-width: 2;
+    stroke-dasharray: 6 10;
+}
+
+.golden-thread-path {
+    fill: none;
+    stroke: url(#adhigam-thread-gradient);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.55));
+}
+
+/* Make sure story sections sit neatly with the thread */
+.adhigam-story > section {
+    position: relative;
+    z-index: 3;
+}
+
+/* Right-side vertical spool / thread scroll progress indicator */
+.spool-progress {
+    position: fixed;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 800;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+}
+
+@media (min-width: 768px) {
+    .spool-progress {
+        display: flex;
+    }
+}
+
+.spool-cap {
+    width: 18px;
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--ad-saffron), #B45309);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.spool-track {
+    width: 4px;
+    height: 120px;
+    border-radius: var(--radius-full);
+    background: rgba(148, 163, 184, 0.28);
+    overflow: hidden;
+    position: relative;
+}
+
+.spool-fill {
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    transform: scaleY(0);
+    background: linear-gradient(180deg, var(--ad-saffron), var(--ad-teal));
+    border-radius: var(--radius-full);
+}
+
+.spool-percent {
+    font-family: var(--font-heading);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--ad-saffron);
+    background: rgba(11, 18, 51, 0.85);
+    padding: 2px 6px;
+    border-radius: var(--radius-full);
+    min-width: 34px;
+    text-align: center;
+}
+
+/* Reduced motion: show full faint thread without animation */
+@media (prefers-reduced-motion: reduce) {
+    .adhigam-loader,
+    .spool-progress {
+        display: none !important;
+    }
+
+    .golden-thread-path {
+        stroke-dashoffset: 0 !important;
+        opacity: 0.35;
+    }
+}
+
+/* --- Chapter 0: Intro Loader --- */
+.adhigam-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.adhigam-loader[hidden] {
+    display: none;
+}
+
+.loader-curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.5%;
+    background: linear-gradient(160deg, #070C24 0%, #0F1B4C 100%);
+    z-index: 1;
+}
+
+.loader-curtain-left {
+    left: 0;
+    border-right: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.loader-curtain-right {
+    right: 0;
+    border-left: 1px solid rgba(20, 184, 166, 0.25);
+}
+
+.loader-center {
+    position: relative;
+    z-index: 2;
+    width: min(92vw, 760px);
+    text-align: center;
+    padding: 0 16px;
+}
+
+.loader-word-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.loader-thread-line {
+    fill: none;
+    stroke: url(#loader-grad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.65));
+}
+
+.loader-word-stroke,
+.loader-word-fill {
+    font-family: "Poppins", sans-serif;
+    font-size: 112px;
+    font-weight: 800;
+    letter-spacing: 10px;
+}
+
+.loader-word-stroke {
+    fill: transparent;
+    stroke: url(#loader-grad);
+    stroke-width: 2.5;
+    stroke-dasharray: 620;
+    stroke-dashoffset: 620;
+}
+
+.loader-word-fill {
+    fill: url(#loader-grad);
+    opacity: 0;
+}
+
+.loader-devanagari {
+    font-family: var(--font-devanagari);
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 700;
+    color: #F8FAFC;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+    opacity: 0;
+}
+
+.loader-hint {
+    margin-top: 18px;
+    font-size: 0.8rem;
+    color: #94A3B8;
+    opacity: 0.8;
+}
+
+.loader-skip {
+    position: fixed;
+    top: 20px;
+    right: 22px;
+    z-index: 3;
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(15, 27, 76, 0.72);
+    color: #F8FAFC;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.loader-skip:hover {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: var(--ad-saffron);
+}
+
+/* --- Chapter 1: Hero Scatter-to-Threads --- */
+.adhigam-hero {
+    overflow: hidden;
+    position: relative;
+}
+
+.adhigam-hero .hero-bg {
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.adhigam-word {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    font-family: "Poppins", sans-serif;
+    font-weight: 800;
+    /* Scales smoothly so ADHIGAM stays on one line even at 360px */
+    font-size: clamp(2.55rem, 8.2vw, 5.2rem);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+    white-space: nowrap;
+}
+
+.adhigam-letter {
+    display: inline-block;
+    background: linear-gradient(135deg, #0F1B4C 0%, #4F46E5 55%, #14B8A6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    will-change: transform, opacity;
+}
+
+[data-theme="dark"] .adhigam-letter {
+    background: linear-gradient(135deg, #F8FAFC 0%, #F59E0B 48%, #14B8A6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-devanagari {
+    font-family: var(--font-devanagari);
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    font-weight: 700;
+    color: var(--ad-saffron);
+    margin-bottom: 12px;
+}
+
+.hero-deva-meaning {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+.hero-floaters {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    display: none;
+}
+
+@media (min-width: 900px) {
+    .hero-floaters {
+        display: block;
+    }
+}
+
+.floater {
+    position: absolute;
+    display: block;
+    will-change: transform;
+}
+
+.floater-ticket {
+    top: 18%;
+    left: 44%;
+    width: 44px;
+    color: var(--ad-saffron);
+    opacity: 0.72;
+    transform: rotate(-14deg);
+}
+
+.floater-diamond {
+    top: 68%;
+    left: 48%;
+    width: 16px;
+    height: 16px;
+    background: var(--ad-teal);
+    border-radius: 3px;
+    transform: rotate(45deg);
+    opacity: 0.75;
+}
+
+.floater-dot-teal {
+    top: 28%;
+    left: 60%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--ad-indigo);
+    opacity: 0.65;
+}
+
+.floater-ring {
+    top: 74%;
+    left: 38%;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid var(--ad-saffron);
+    opacity: 0.55;
+}
+
+.floater-dot-saffron {
+    top: 14%;
+    left: 28%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ad-saffron);
+    opacity: 0.65;
+}
+
+.hero-scatter-threads {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 160px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.scatter-strand {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0.75;
+}
+
+.strand-1 { stroke: #F59E0B; }
+.strand-2 { stroke: #4F46E5; }
+.strand-3 { stroke: #14B8A6; }
+.strand-4 { stroke: #F59E0B; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-scatter-threads,
+    .hero-floaters {
+        display: none;
+    }
+
+    .circuit-node {
+        animation: none !important;
+    }
+}
+
+/* --- Chapter 2: LEARN (Pinned Kinetic Text + Loom-to-Circuit Morph) --- */
+.learn-chapter {
+    position: relative;
+    min-height: 82vh;
+    background: linear-gradient(180deg, #070C24 0%, #0F1B4C 55%, #0B1233 100%);
+    color: var(--ad-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 72px 0;
+}
+
+.learn-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.loom-svg {
+    opacity: 0.48;
+}
+
+.loom-warp {
+    stroke: rgba(245, 158, 11, 0.45);
+    stroke-width: 1.5;
+}
+
+.loom-weft {
+    stroke: rgba(20, 184, 166, 0.42);
+    stroke-width: 1.5;
+}
+
+.circuit-svg {
+    opacity: 0.12;
+}
+
+.circuit-trace {
+    fill: none;
+    stroke: #14B8A6;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(20, 184, 166, 0.7));
+}
+
+.circuit-trace-alt {
+    stroke: #F59E0B;
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.65));
+}
+
+.circuit-node {
+    fill: #F59E0B;
+    stroke: #0B1233;
+    stroke-width: 2;
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: node-pulse 2.2s ease-in-out infinite;
+}
+
+.circuit-node:nth-of-type(even) {
+    fill: #14B8A6;
+    animation-delay: 0.9s;
+}
+
+@keyframes node-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.45); opacity: 1; }
+}
+
+.learn-inner {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+.chapter-tag {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: var(--radius-full);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--ad-saffron);
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.learn-kinetic {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.28em;
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(2.4rem, 7vw, 5.2rem);
+    font-weight: 800;
+    line-height: 1.08;
+    color: #FFFFFF;
+}
+
+.learn-word {
+    display: inline-block;
+    will-change: transform, opacity;
+}
+
+.word-saffron { color: #F59E0B; }
+.word-indigo { color: #A5B4FC; }
+.word-teal { color: #2DD4BF; }
+
+.learn-meaning {
+    max-width: 600px;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: #CBD5E1;
+}
+
+.learn-deva {
+    font-family: var(--font-devanagari);
+    font-weight: 700;
+    color: #FFFFFF;
+    font-size: 1.15em;
+}
+
+.learn-phase-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    background: rgba(15, 27, 76, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #94A3B8;
+}
+
+.phase-pill.is-active {
+    color: var(--ad-saffron);
+}
+
+.phase-arrow {
+    color: var(--ad-teal);
+}
+
+/* --- Chapter 3: EVENTS (Pinned Horizontal Scroll + 3D Cards) --- */
+.events-chapter {
+    background: linear-gradient(180deg, #0B1233 0%, #101A4A 100%);
+    color: var(--ad-text);
+    padding: 58px 0 64px;
+    overflow: hidden;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.events-chapter-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.events-chapter-top h2 {
+    color: #FFFFFF;
+    margin-top: 8px;
+}
+
+.events-chapter-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.events-scroll-bar {
+    width: 140px;
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: rgba(148, 163, 184, 0.28);
+    overflow: hidden;
+}
+
+.events-scroll-fill {
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--ad-saffron), var(--ad-teal));
+}
+
+.events-all-btn {
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #F8FAFC !important;
+}
+
+.events-all-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Mobile default: native horizontal swipe carousel */
+.events-track-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 18px 20px;
+    scrollbar-width: thin;
+}
+
+.events-track {
+    display: flex;
+    gap: 18px;
+    width: max-content;
+}
+
+@media (min-width: 768px) {
+    .events-track-viewport {
+        overflow: hidden;
+        scroll-snap-type: none;
+        padding: 14px 48px 24px;
+    }
+
+    .events-track {
+        gap: 24px;
+        will-change: transform;
+    }
+}
+
+.arena-card {
+    position: relative;
+    flex: 0 0 264px;
+    scroll-snap-align: start;
+    background: linear-gradient(160deg, #16225A 0%, #0E163B 100%);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    color: #F8FAFC !important;
+    text-decoration: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    transform-style: preserve-3d;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (min-width: 768px) {
+    .arena-card {
+        flex: 0 0 300px;
+        padding: 16px;
+    }
+}
+
+.arena-card:hover {
+    border-color: var(--ad-saffron);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.48);
+    text-decoration: none;
+}
+
+.arena-index {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    z-index: 3;
+    font-family: "Poppins", sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: rgba(15, 27, 76, 0.72);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    pointer-events: none;
+}
+
+.arena-media {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #FFFFFF;
+}
+
+.arena-media img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.arena-card:hover .arena-media img {
+    transform: scale(1.05);
+}
+
+.arena-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.arena-body h3 {
+    color: #FFFFFF;
+    font-size: 1.15rem;
+}
+
+.arena-body p {
+    font-size: 0.86rem;
+    color: #A5B4D4;
+}
+
+.arena-thread-line {
+    display: block;
+    height: 3px;
+    width: 100%;
+    margin-top: 8px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--ad-saffron), var(--ad-teal));
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 0.35s ease;
+}
+
+.arena-card:hover .arena-thread-line,
+.arena-card:focus-visible .arena-thread-line {
+    transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .events-track-viewport {
+        overflow-x: auto !important;
+    }
+
+    .arena-thread-line {
+        transform: scaleX(1);
+        opacity: 0.5;
+    }
+}
+
+/* --- Chapter 4: REGISTER (Ticket Drop, Fold, Tear-Off Stub) --- */
+.register-chapter {
+    padding: 72px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.register-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 36px;
+    align-items: center;
+}
+
+@media (min-width: 900px) {
+    .register-grid {
+        grid-template-columns: 1fr 1.15fr;
+        gap: 48px;
+    }
+}
+
+.register-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.register-perks {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 4px 0 6px;
+    font-size: 0.94rem;
+    font-weight: 500;
+}
+
+.register-perks li::before {
+    content: "\2713";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: rgba(20, 184, 166, 0.16);
+    color: var(--teal-dark);
+    font-weight: 800;
+    font-size: 0.78rem;
+}
+
+[data-theme="dark"] .register-perks li::before {
+    color: #5EEAD4;
+}
+
+.register-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    perspective: 900px;
+}
+
+.ticket-assembly {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    filter: drop-shadow(0 16px 28px rgba(15, 27, 76, 0.22));
+    will-change: transform, opacity;
+}
+
+.ticket-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+}
+
+.ticket-stub {
+    transform-origin: 324px 100px;
+    will-change: transform, opacity;
+}
+
+.ticket-confetti {
+    position: absolute;
+    left: 70%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.conf {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    opacity: 0;
+}
+
+.conf-1 { background: #F59E0B; }
+.conf-2 { background: #14B8A6; border-radius: 50%; }
+.conf-3 { background: #4F46E5; }
+.conf-4 { background: #F59E0B; border-radius: 50%; }
+.conf-5 { background: #14B8A6; }
+.conf-6 { background: #4F46E5; border-radius: 50%; }
+.conf-7 { background: #F59E0B; }
+.conf-8 { background: #22C55E; border-radius: 50%; }
+
+.ticket-success-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    max-width: 360px;
+    width: 100%;
+    will-change: transform, opacity;
+}
+
+.ticket-success-card img {
+    width: 62px;
+    height: 62px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.ticket-success-card div {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.88rem;
+}
+
+.ticket-success-card strong {
+    color: var(--success-text);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+}
+
+.ticket-success-card span {
+    color: var(--muted);
+}
+
+/* --- Chapter 5: STAGE (Rotating Spotlights + Count-Up Stats) --- */
+.stage-chapter {
+    position: relative;
+    padding: 88px 0;
+    background: linear-gradient(180deg, #070C24 0%, #0F1B4C 60%, #0B1233 100%);
+    color: #FFFFFF;
+    overflow: hidden;
+    text-align: center;
+}
+
+.stage-spotlights {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.spotlight {
+    position: absolute;
+    top: -120px;
+    width: 360px;
+    height: 150%;
+    transform-origin: top center;
+    opacity: 0.45;
+    will-change: transform;
+}
+
+.spotlight-left {
+    left: 12%;
+    background: conic-gradient(from 165deg at 50% 0%, rgba(245, 158, 11, 0) 0deg, rgba(245, 158, 11, 0.34) 18deg, rgba(245, 158, 11, 0) 36deg);
+    transform: rotate(-16deg);
+}
+
+.spotlight-center {
+    left: 50%;
+    margin-left: -180px;
+    background: conic-gradient(from 162deg at 50% 0%, rgba(79, 70, 229, 0) 0deg, rgba(79, 70, 229, 0.38) 20deg, rgba(79, 70, 229, 0) 40deg);
+    transform: rotate(0deg);
+}
+
+.spotlight-right {
+    right: 12%;
+    background: conic-gradient(from 165deg at 50% 0%, rgba(20, 184, 166, 0) 0deg, rgba(20, 184, 166, 0.34) 18deg, rgba(20, 184, 166, 0) 36deg);
+    transform: rotate(16deg);
+}
+
+.stage-inner {
+    position: relative;
+    z-index: 3;
+}
+
+.stage-inner h2 {
+    color: #FFFFFF;
+    margin: 12px 0 8px;
+}
+
+.stage-subtitle {
+    color: #A5B4D4;
+    margin-bottom: 36px;
+}
+
+.stage-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+@media (min-width: 680px) {
+    .stage-stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+    }
+}
+
+.stage-stat-card {
+    background: rgba(18, 26, 69, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: var(--radius-lg);
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.stage-stat-value {
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    background: linear-gradient(135deg, #F59E0B, #2DD4BF);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.stage-stat-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #CBD5E1;
+}
+
+/* --- Chapter 6: CERTIFICATE (Thread Stitch, Typewriter Name, Seal Stamp, QR Scan) --- */
+.cert-chapter {
+    padding: 76px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.cert-showcase-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: center;
+}
+
+@media (min-width: 960px) {
+    .cert-showcase-grid {
+        grid-template-columns: 0.85fr 1.15fr;
+        gap: 48px;
+    }
+}
+
+.cert-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.cert-verify-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--muted);
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.cert-chip-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ad-saffron);
+}
+
+.cert-verify-chip.is-verified {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success-text);
+}
+
+.cert-verify-chip.is-verified .cert-chip-dot {
+    background: #10B981;
+}
+
+.cert-frame-wrap {
+    position: relative;
+    padding: 10px;
+    will-change: transform;
+}
+
+.cert-stitch-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.cert-stitch-rect {
+    fill: none;
+    stroke: var(--ad-saffron);
+    stroke-width: 3;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55));
+}
+
+.cert-preview-card {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 20px 44px rgba(15, 27, 76, 0.24);
+    background: #FAF8F0;
+}
+
+.cert-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.cert-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    pointer-events: none;
+}
+
+.cert-ov-college {
+    position: absolute;
+    top: 20%;
+    font-family: "Poppins", sans-serif;
+    font-weight: 800;
+    font-size: clamp(0.6rem, 1.4vw, 1rem);
+    letter-spacing: 0.08em;
+    color: #0F1B4C;
+}
+
+.cert-ov-title {
+    position: absolute;
+    top: 26%;
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.75rem, 1.9vw, 1.35rem);
+    color: #1E293B;
+}
+
+.cert-ov-sub {
+    position: absolute;
+    top: 39%;
+    font-size: clamp(0.45rem, 0.95vw, 0.72rem);
+    color: #475569;
+}
+
+.cert-ov-name {
+    position: absolute;
+    top: 43.5%;
+    font-family: "Poppins", sans-serif;
+    font-weight: 800;
+    font-size: clamp(0.85rem, 2.3vw, 1.65rem);
+    color: #0F1B4C;
+    min-height: 1.2em;
+}
+
+.cert-ov-event {
+    position: absolute;
+    top: 58%;
+    font-size: clamp(0.48rem, 1.05vw, 0.8rem);
+    color: #334155;
+}
+
+.cert-ov-seal {
+    position: absolute;
+    left: 50%;
+    top: 80.5%;
+    width: 11.2%;
+    height: auto;
+    transform: translate(-50%, -50%);
+    transform-origin: center center;
+    will-change: transform, opacity;
+}
+
+.cert-ov-qr {
+    position: absolute;
+    right: 8.5%;
+    bottom: 13%;
+    width: 9%;
+    aspect-ratio: 1 / 1;
+    background: #FFFFFF;
+    padding: 3px;
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(15, 27, 76, 0.18);
+    overflow: hidden;
+}
+
+.cert-ov-qr svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.cert-qr-scanline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: #14B8A6;
+    box-shadow: 0 0 8px 2px rgba(20, 184, 166, 0.85);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+/* --- Chapter 7: FINALE (Marquee + Magnetic CTA + Spool Ending) --- */
+.finale-chapter {
+    position: relative;
+    padding: 72px 0 64px;
+    background: linear-gradient(180deg, #0B1233 0%, #070C24 100%);
+    color: #FFFFFF;
+    overflow: hidden;
+    text-align: center;
+}
+
+.marquee-wrap {
+    overflow: hidden;
+    width: 100%;
+    border-top: 1px solid rgba(245, 158, 11, 0.25);
+    border-bottom: 1px solid rgba(20, 184, 166, 0.25);
+    padding: 18px 0;
+    margin-bottom: 48px;
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 32px;
+    white-space: nowrap;
+    will-change: transform;
+    animation: adhigam-marquee 22s linear infinite;
+}
+
+.marquee-track span {
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(2.1rem, 5.5vw, 4.4rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #F59E0B, #F8FAFC, #14B8A6, #818CF8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+@keyframes adhigam-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-33.333%); }
+}
+
+.finale-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.finale-inner h2 {
+    color: #FFFFFF;
+    max-width: 620px;
+}
+
+.btn-lg {
+    padding: 14px 30px;
+    font-size: 1.05rem;
+    border-radius: var(--radius-full);
+}
+
+.footer-spool-wrap {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-spool-svg {
+    width: 96px;
+    height: 96px;
+    filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.4));
+}
+
+#spool-bobbin {
+    transform-origin: 60px 70px;
+    will-change: transform;
+}
+
+.footer-spool-caption {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94A3B8;
+    font-weight: 600;
+}
+
+/* --- Global Delights: Cursor Trail, Magnetic Buttons, Easter Egg --- */
+.thread-cursor-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2200;
+    display: none;
+}
+
+.thread-cursor-dot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ad-saffron);
+    box-shadow: 0 0 12px 3px rgba(245, 158, 11, 0.65);
+    pointer-events: none;
+    z-index: 2201;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    display: none;
+    will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+    .thread-cursor-canvas,
+    .thread-cursor-dot {
+        display: block;
+    }
+}
+
+.magnetic {
+    will-change: transform;
+}
+
+.easter-confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2600;
+}
+
+.loose-thread-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2650;
+    background: linear-gradient(135deg, #0F1B4C, #4F46E5);
+    color: #FFFFFF;
+    border: 2px solid var(--ad-saffron);
+    border-radius: var(--radius-lg);
+    padding: 14px 24px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.loose-thread-toast[hidden] {
+    display: none;
+}
+
+.loose-thread-toast strong {
+    font-family: "Poppins", sans-serif;
+    color: var(--ad-saffron);
+    font-size: 1.05rem;
+}
+
+.loose-thread-toast span {
+    font-size: 0.85rem;
+    color: #E2E8F0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+        animation: none !important;
+    }
+
+    .thread-cursor-canvas,
+    .thread-cursor-dot {
+        display: none !important;
+    }
+
+    .circuit-svg {
+        opacity: 0.35;
+    }
+}
+
+/* --- Step 10: Extra Mobile (360px - 768px) Polish --- */
+@media (max-width: 390px) {
+    .adhigam-word {
+        font-size: 2.3rem;
+        letter-spacing: 0.02em;
+    }
+
+    .arena-card {
+        flex: 0 0 248px;
+    }
+}
+
+@media (max-width: 767px) {
+    .learn-chapter {
+        min-height: 70vh;
+        padding: 56px 0;
+    }
+
+    .spotlight {
+        width: 220px;
+    }
+
+    .spotlight-center {
+        margin-left: -110px;
+    }
+
+    .cert-frame-wrap {
+        padding: 6px;
+    }
+
+    .cert-ov-qr {
+        padding: 2px;
+    }
+
+    .stage-chapter {
+        padding: 64px 0;
+    }
+
+    .register-chapter,
+    .cert-chapter,
+    .finale-chapter {
+        padding: 56px 0;
+    }
+
+    .marquee-wrap {
+        margin-bottom: 32px;
+    }
+}

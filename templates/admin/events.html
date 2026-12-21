@@ -94,7 +94,7 @@
 </div>
 {% else %}
 <div class="empty-state">
-    <img src="{{ url_for('static', filename='images/empty-events.webp') }}" alt="No events created yet" width="700" height="700" loading="lazy">
+    <img src="{{ url_for('static', filename='images/empty-events.webp', v='10') }}" alt="No events created yet" width="700" height="700" loading="lazy">
     <h3>No events yet</h3>
     <p>Create your first college event to start accepting student registrations.</p>
     <a class="btn btn-primary btn-small" href="{{ url_for('admin.create_event') }}">Create Event</a>

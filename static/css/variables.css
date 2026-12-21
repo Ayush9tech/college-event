@@ -1,5 +1,6 @@
 /* Theme colors and design tokens for UPTTI Kanpur Event Portal */
 :root {
+    color-scheme: light;
     /* Brand accents */
     --navy: #0F1B4C;
     --indigo: #4F46E5;
@@ -59,6 +60,7 @@
 
 /* Dark theme overrides */
 [data-theme="dark"] {
+    color-scheme: dark;
     --bg: #0B1233;
     --surface: #121A45;
     --surface-alt: #182359;

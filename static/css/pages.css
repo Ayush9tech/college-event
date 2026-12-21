@@ -43,6 +43,7 @@
 
 .verify-box h3 {
     margin-bottom: 8px;
+    color: inherit;
 }
 
 .verify-valid {
@@ -82,22 +83,6 @@
 
 .hero-content {
     max-width: 540px;
-}
-
-.hero-eyebrow {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: var(--radius-full);
-    background: rgba(79, 70, 229, 0.12);
-    color: var(--indigo);
-    font-weight: 600;
-    font-size: 0.82rem;
-    margin-bottom: 12px;
-}
-
-[data-theme="dark"] .hero-eyebrow {
-    background: rgba(20, 184, 166, 0.18);
-    color: #5EEAD4;
 }
 
 .hero h1 {
@@ -223,7 +208,7 @@
     align-items: center;
     text-align: center;
     gap: 10px;
-    padding: 14px;
+    padding: 10px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -704,7 +689,7 @@
 }
 
 .auth-visual img {
-    max-width: 300px;
+    max-width: 340px;
     width: 100%;
     height: auto;
     border-radius: var(--radius-lg);
@@ -1097,7 +1082,7 @@ input.is-invalid {
 /* --- Verify Certificate Page --- */
 .verify-shell {
     max-width: 980px;
-    margin: 12px auto 0;
+    margin: 12px auto 24px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -1137,14 +1122,17 @@ input.is-invalid {
 }
 
 .verify-visual img {
-    max-width: 280px;
+    max-width: 360px;
     width: 100%;
     height: auto;
     border-radius: var(--radius-md);
+    background: #FFFFFF;
+    box-shadow: var(--shadow-sm);
 }
 
 .verify-panel {
     padding: 28px 24px;
+    min-width: 0;
 }
 
 @media (min-width: 640px) {
